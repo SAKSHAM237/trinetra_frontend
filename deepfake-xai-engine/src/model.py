@@ -1,3 +1,6 @@
+# LEGACY DEPRECATED: This legacy CNN module (`SimpleDetector` / `EfficientNetDetector`)
+# is superseded by the upcoming SwinV2 XAI backend and retained solely for archival reference.
+
 """
 model.py
 --------

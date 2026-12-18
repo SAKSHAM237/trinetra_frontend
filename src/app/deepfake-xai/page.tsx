@@ -9,13 +9,15 @@ import { FaithfulnessCurveChart } from '@/components/deepfake-xai/FaithfulnessCu
 import {
   analyzeImageMultimodal,
   analyzeVideoMultimodal,
-  createDemoDeepfakeVideoUrl,
-  runLiveAccuracyCheck,
   HF_DEEPFAKE_ONNX_MODEL,
-  type AccuracyEvalSummary,
   type ModalityBreakdown,
   type VideoFrameAnalysis,
   type FacialZoneScores,
+  /* LEGACY DEPRECATED:
+  createDemoDeepfakeVideoUrl,
+  runLiveAccuracyCheck,
+  type AccuracyEvalSummary,
+  */
 } from '@/lib/multimodal-deepfake'
 import type {
   PerGeneratorRow,
@@ -43,12 +45,21 @@ import {
   Terminal,
   Eye,
   Video,
-  Award,
   Download,
+  /* LEGACY DEPRECATED: Award, */
 } from 'lucide-react'
 
 interface ApiOverviewResponse {
   success: boolean
+  backendConfigured?: boolean
+  healthChecked?: boolean
+  backendConnected?: boolean
+  swinv2Loaded?: boolean
+  smaugLoaded?: boolean
+  backendDevice?: string | null
+  xaiModel?: string | null
+  verifierModel?: string | null
+  backendError?: string | null
   pythonAvailable: boolean
   pythonVersion: string | null
   bharatcodeEnabled?: boolean
@@ -68,20 +79,47 @@ interface ApiOverviewResponse {
   error?: string
 }
 
+interface ModelVerdictEntry {
+  prob_fake: number | null
+  verdict: 'FAKE' | 'REAL' | null
+  enabled?: boolean
+}
+
+interface SpatialRegionsBreakdown {
+  top_eyes_band: number
+  center_midface_band: number
+  lower_mouth_band: number
+  perimeter_background_band: number
+  shares_pct?: {
+    eyes: number
+    midface: number
+    mouth: number
+    perimeter: number
+  }
+}
+
 interface SingleImageAnalysis {
   mediaType?: 'image' | 'video'
-  source_model: string
-  backbone: string
-  img_size: number
-  trained_from_cache: boolean
+  source_model?: string
+  backbone?: string
+  xai_attribution_model?: string
+  img_size?: number
+  trained_from_cache?: boolean
+  verdict?: 'FAKE' | 'REAL'
   prediction: 'FAKE' | 'REAL'
-  pred_class: number
+  pred_class?: number
   prob_real: number
   prob_fake: number
   confidence: number
-  deletion_auc: number
-  insertion_auc: number
-  composite_faithfulness: number
+  models?: {
+    openfake_swinv2: { prob_fake: number; verdict: 'FAKE' | 'REAL' }
+    smaug_ai_detector: ModelVerdictEntry & { enabled: boolean }
+  }
+  disagreement_warning?: boolean
+  spatial_regions?: SpatialRegionsBreakdown
+  deletion_auc: number | null
+  insertion_auc: number | null
+  composite_faithfulness: number | null
   deletion_curve: number[]
   insertion_curve: number[]
   input_image: string
@@ -91,7 +129,10 @@ interface SingleImageAnalysis {
   facialZones?: FacialZoneScores
   frames?: VideoFrameAnalysis[]
   durationMs?: number
-  cam_stats: {
+  latency_ms?: number
+  offlineBrowserOnly?: boolean
+  fallback_reason?: string | null
+  cam_stats?: {
     mean?: number
     peak?: number
     mean_activation?: number
@@ -100,7 +141,7 @@ interface SingleImageAnalysis {
   }
 }
 
-type ActiveTab = 'inspector' | 'accuracy' | 'overview' | 'runner' | 'methodology'
+type ActiveTab = 'inspector' | 'overview' | 'runner' | 'methodology' /* LEGACY DEPRECATED: | 'accuracy' */
 
 const GENERATOR_PROFILES = [
   {
@@ -125,6 +166,72 @@ const GENERATOR_PROFILES = [
     badge: 'green' as const,
   },
 ]
+
+const MAX_UPLOAD_RAW_BYTES = 2.5 * 1024 * 1024
+const MAX_UPLOAD_DIMENSION = 1600
+const DOWNSCALE_JPEG_QUALITY = 0.95
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result)
+      } else {
+        reject(new Error('Failed to read uploaded image file'))
+      }
+    }
+    reader.onerror = () => reject(reader.error ?? new Error('Unable to read uploaded image file'))
+    reader.readAsDataURL(file)
+  })
+}
+
+async function prepareImageUploadDataUrl(file: File): Promise<string> {
+  if (file.size <= MAX_UPLOAD_RAW_BYTES) {
+    return readFileAsDataUrl(file)
+  }
+
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('Browser could not decode image for downscaling'))
+      el.src = objectUrl
+    })
+
+    const srcW = img.naturalWidth || img.width
+    const srcH = img.naturalHeight || img.height
+    if (!srcW || !srcH) {
+      throw new Error('Uploaded image reported zero width or height')
+    }
+
+    const longest = Math.max(srcW, srcH)
+    const scale = longest > MAX_UPLOAD_DIMENSION ? MAX_UPLOAD_DIMENSION / longest : 1
+    const targetW = Math.max(1, Math.round(srcW * scale))
+    const targetH = Math.max(1, Math.round(srcH * scale))
+
+    const canvas = document.createElement('canvas')
+    canvas.width = targetW
+    canvas.height = targetH
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      throw new Error('Canvas 2D context unavailable for photo downscaling')
+    }
+
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(img, 0, 0, targetW, targetH)
+
+    let dataUrl = canvas.toDataURL('image/jpeg', DOWNSCALE_JPEG_QUALITY)
+    if (dataUrl.length > 4_000_000) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.9)
+    }
+    return dataUrl
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
 
 export default function DeepfakeXaiPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('inspector')
@@ -151,8 +258,6 @@ export default function DeepfakeXaiPage() {
   const [studyDurationMs, setStudyDurationMs] = useState<number | null>(null)
 
   // Live Single-Image Inspector state
-  const [inspectSource, setInspectSource] = useState<string>('StyleGAN2')
-  const [inspectBackbone, setInspectBackbone] = useState<'simple' | 'efficientnet_b0'>('simple')
   const [inspectSampleName, setInspectSampleName] = useState<string>('StyleGAN2_fake_0000.png')
   const [uploadedImageBase64, setUploadedImageBase64] = useState<string | null>(null)
   const [uploadedPreviewName, setUploadedPreviewName] = useState<string | null>(null)
@@ -162,13 +267,17 @@ export default function DeepfakeXaiPage() {
   const [analysisDurationMs, setAnalysisDurationMs] = useState<number | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploadedVideoUrl, setUploadedVideoUrl] = useState<string | null>(null)
+  /* LEGACY DEPRECATED:
   const [generatingDemo, setGeneratingDemo] = useState(false)
-  const [useHfModel, setUseHfModel] = useState(false)
-  const [hfStatusText, setHfStatusText] = useState<string | null>(null)
   const [evalRunning, setEvalRunning] = useState(false)
   const [evalProgress, setEvalProgress] = useState<{ done: number; total: number; id: string } | null>(null)
   const [evalSummary, setEvalSummary] = useState<AccuracyEvalSummary | null>(null)
   const [evalUseHf, setEvalUseHf] = useState(false)
+  */
+  const [useHfModel, setUseHfModel] = useState(false)
+  const [hfStatusText, setHfStatusText] = useState<string | null>(null)
+  const [preparingUpload, setPreparingUpload] = useState<boolean>(false)
+  const [checkingEngine, setCheckingEngine] = useState(false)
   const [certMsg, setCertMsg] = useState<string | null>(null)
 
   // BharatCode AI Forensic Brief state
@@ -209,7 +318,24 @@ export default function DeepfakeXaiPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleWakeCheckEngine() {
+    setCheckingEngine(true)
+    setLoadError(null)
+    try {
+      const res = await fetch('/api/deepfake-xai?checkHealth=1', { cache: 'no-store' })
+      const json: ApiOverviewResponse = await res.json()
+      if (!json.success) {
+        throw new Error(json.error || 'Engine health check failed')
+      }
+      setData(json)
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to reach Deepfake XAI engine')
+    } finally {
+      setCheckingEngine(false)
+    }
+  }
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setImageError(null)
@@ -220,17 +346,36 @@ export default function DeepfakeXaiPage() {
       setUploadedPreviewName(file.name)
       return
     }
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setUploadedVideoUrl(null)
-        setUploadedImageBase64(reader.result)
-        setUploadedPreviewName(file.name)
+
+    setPreparingUpload(true)
+    try {
+      const dataUrl = await prepareImageUploadDataUrl(file)
+      setUploadedVideoUrl(null)
+      setUploadedImageBase64(dataUrl)
+      setUploadedPreviewName(file.name)
+    } catch (err: unknown) {
+      // Fallback to raw DataURL only if size stays safely under Vercel's 4.5MB JSON limit
+      if (file.size <= 3.2 * 1024 * 1024) {
+        try {
+          const fallbackUrl = await readFileAsDataUrl(file)
+          setUploadedVideoUrl(null)
+          setUploadedImageBase64(fallbackUrl)
+          setUploadedPreviewName(file.name)
+          return
+        } catch {
+          // handled below
+        }
       }
+      const msg = err instanceof Error ? err.message : 'Unable to prepare uploaded photo'
+      setUploadedImageBase64(null)
+      setUploadedPreviewName(null)
+      setImageError(`${msg} (file size ${(file.size / (1024 * 1024)).toFixed(1)} MB).`)
+    } finally {
+      setPreparingUpload(false)
     }
-    reader.readAsDataURL(file)
   }
 
+  /* LEGACY DEPRECATED: Demo video synthesizer & broken 24-sample synthetic evaluator
   async function handleLoadDemoVideo() {
     setGeneratingDemo(true)
     setImageError(null)
@@ -262,27 +407,54 @@ export default function DeepfakeXaiPage() {
       setEvalProgress(null)
     }
   }
+  */
 
   async function handleExportDeepfakeCert() {
     if (!imageAnalysis) return
+    const confPct = typeof imageAnalysis.confidence === 'number' ? (imageAnalysis.confidence * 100).toFixed(1) : '0.0'
+    const probFakePct = typeof imageAnalysis.prob_fake === 'number' ? (imageAnalysis.prob_fake * 100).toFixed(1) : '0.0'
+    const modelLabel =
+      imageAnalysis.xai_attribution_model ?? imageAnalysis.source_model ?? 'TRINETRA Deepfake Verifier'
+
+    const flags: string[] = [`Ensemble Fake Probability: ${probFakePct}%`]
+    if (imageAnalysis.models?.openfake_swinv2) {
+      const sPct =
+        typeof imageAnalysis.models.openfake_swinv2.prob_fake === 'number'
+          ? (imageAnalysis.models.openfake_swinv2.prob_fake * 100).toFixed(1)
+          : 'N/A'
+      flags.push(`OpenFake-SwinV2: ${sPct}% (${imageAnalysis.models.openfake_swinv2.verdict ?? 'N/A'})`)
+    }
+    if (imageAnalysis.models?.smaug_ai_detector?.enabled && typeof imageAnalysis.models.smaug_ai_detector.prob_fake === 'number') {
+      flags.push(
+        `Smaug-AI-Image-Detector: ${(imageAnalysis.models.smaug_ai_detector.prob_fake * 100).toFixed(1)}% (${imageAnalysis.models.smaug_ai_detector.verdict ?? 'N/A'})`
+      )
+    }
+    if (typeof imageAnalysis.composite_faithfulness === 'number') {
+      flags.push(`SwinV2 Composite Faithfulness F(x): ${imageAnalysis.composite_faithfulness.toFixed(4)}`)
+    }
+    if (imageAnalysis.disagreement_warning) {
+      flags.push('Disagreement Warning: Smaug and SwinV2 diverged by >45% (manual verification required)')
+    }
+    if (imageAnalysis.modalities) {
+      flags.push(`Visual Score: ${(imageAnalysis.modalities.visualScore * 100).toFixed(1)}%`)
+      flags.push(`Frequency Score: ${(imageAnalysis.modalities.frequencyScore * 100).toFixed(1)}%`)
+      if (imageAnalysis.modalities.temporalScore !== null && imageAnalysis.modalities.temporalScore !== undefined) {
+        flags.push(`Temporal Motion Score: ${(imageAnalysis.modalities.temporalScore * 100).toFixed(1)}%`)
+      }
+    }
+
     try {
       const res = await fetch('/api/certificate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sourcePanel: 'Fake Photo & Deepfake Checker',
-          payload: `Media: ${uploadedPreviewName || inspectSampleName} | Type: ${imageAnalysis.mediaType || 'image'} | Artifact: ${imageAnalysis.modalities?.detectedArtifact || 'Spectral Check'}`,
+          payload: `Media: ${uploadedPreviewName || inspectSampleName} | Type: ${imageAnalysis.mediaType || 'image'} | XAI: ${modelLabel} | Mode: ${imageAnalysis.offlineBrowserOnly ? 'Offline Browser' : 'Remote SwinV2 XAI'}`,
           verdict: imageAnalysis.prediction,
-          confidence: `${(imageAnalysis.confidence * 100).toFixed(1)}%`,
+          confidence: `${confPct}%`,
           category: 'DEEPFAKE_FORENSICS',
-          flags: [
-            `Visual Score: ${((imageAnalysis.modalities?.visualScore ?? imageAnalysis.prob_fake) * 100).toFixed(1)}%`,
-            `Frequency Score: ${((imageAnalysis.modalities?.frequencyScore ?? 0) * 100).toFixed(1)}%`,
-            ...(imageAnalysis.modalities?.temporalScore !== null && imageAnalysis.modalities?.temporalScore !== undefined
-              ? [`Temporal Motion Score: ${(imageAnalysis.modalities.temporalScore * 100).toFixed(1)}%`]
-              : []),
-          ],
-          model: imageAnalysis.source_model,
+          flags,
+          model: modelLabel,
         }),
       })
       const json = await res.json()
@@ -350,48 +522,162 @@ export default function DeepfakeXaiPage() {
     setCertMsg(null)
 
     try {
-      // 1. If a Video file or Demo Deepfake Video is loaded -> Run 6-Frame Multimodal Video Pipeline (M1..M8)
+      // 1. Video uploads run 6-Frame Browser Multimodal Video Pipeline (no server video route)
       if (uploadedVideoUrl) {
         const vidRes = await analyzeVideoMultimodal(uploadedVideoUrl, {
           useHfModel,
           onModelProgress: (pct, msg) => setHfStatusText(`${pct}% · ${msg}`),
         })
-        setImageAnalysis({ ...vidRes, img_size: 224, pred_class: vidRes.prediction === 'FAKE' ? 1 : 0 })
+        setImageAnalysis({
+          ...vidRes,
+          img_size: 224,
+          pred_class: vidRes.prediction === 'FAKE' ? 1 : 0,
+          offlineBrowserOnly: true,
+          fallback_reason: 'Video uploads bypass the remote image backend and run the 6-frame client browser scanner.',
+        })
         setAnalysisDurationMs(vidRes.durationMs)
         setAiBrief(null)
         return
       }
 
-      // 2. If server has Python PyTorch or HF_TOKEN configured, try remote endpoint for custom images
-      if (data?.pythonAvailable && !useHfModel) {
+      // 2. Primary Path: Remote OpenFake-SwinV2 + Smaug XAI Backend (Modal / Local :8011 / HF Space)
+      // Trigger directly whenever DEEPFAKE_XAI_API_URL is configured (even if sleeping in standby).
+      const shouldTryRemote = !useHfModel && Boolean(data?.backendConfigured)
+      let bypassReason: string | null = null
+
+      if (useHfModel) {
+        bypassReason =
+          'Remote OpenFake-SwinV2 + Smaug backend bypassed because "Force Offline Browser ONNX ViT" is checked.'
+      } else if (!data) {
+        bypassReason = loadError
+          ? `Remote OpenFake-SwinV2 + Smaug backend bypassed because engine config failed to load (${loadError}).`
+          : 'Remote OpenFake-SwinV2 + Smaug backend bypassed because engine config is still loading.'
+      } else if (!data.backendConfigured) {
+        bypassReason =
+          'Remote OpenFake-SwinV2 + Smaug backend bypassed because DEEPFAKE_XAI_API_URL is not configured on the server.'
+      }
+
+      if (shouldTryRemote) {
         try {
           const payload = uploadedImageBase64
-            ? { mode: 'analyze_image', imageBase64: uploadedImageBase64, source: inspectSource, backbone: inspectBackbone, img_size: 64, epochs: 4, no_pretrained: true }
-            : { mode: 'analyze_image', sampleName: inspectSampleName, source: inspectSource, backbone: inspectBackbone, img_size: 64, epochs: 4, no_pretrained: true }
+            ? { mode: 'analyze_image', imageBase64: uploadedImageBase64 }
+            : { mode: 'analyze_image', sampleName: inspectSampleName }
           const res = await fetch('/api/deepfake-xai/run', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           })
-          const json = await res.json()
+          const rawText = await res.text()
+          let json: Record<string, unknown> = {}
+          try {
+            json = JSON.parse(rawText) as Record<string, unknown>
+          } catch {
+            json = {}
+          }
+
           if (res.ok && json.success && json.analysis) {
-            setImageAnalysis(json.analysis)
-            setAnalysisDurationMs(json.durationMs ?? null)
+            const raw = json.analysis as Record<string, unknown>
+            const probFake = typeof raw.prob_fake === 'number' ? raw.prob_fake : 0
+            const verdict = (raw.verdict ?? raw.prediction ?? (probFake >= 0.5 ? 'FAKE' : 'REAL')) as
+              | 'FAKE'
+              | 'REAL'
+            const models = raw.models as SingleImageAnalysis['models'] | undefined
+            const smaugActive = Boolean(models?.smaug_ai_detector?.enabled)
+
+            setData(prev =>
+              prev
+                ? {
+                    ...prev,
+                    backendConnected: true,
+                    healthChecked: true,
+                    swinv2Loaded: true,
+                    smaugLoaded: smaugActive,
+                    backendError: null,
+                  }
+                : prev
+            )
+
+            setImageAnalysis({
+              mediaType: 'image',
+              verdict,
+              prediction: verdict,
+              pred_class: verdict === 'FAKE' ? 1 : 0,
+              prob_fake: probFake,
+              prob_real:
+                typeof raw.prob_real === 'number'
+                  ? raw.prob_real
+                  : Number((1 - probFake).toFixed(4)),
+              confidence:
+                typeof raw.confidence === 'number'
+                  ? raw.confidence
+                  : Number(Math.max(probFake, 1 - probFake).toFixed(4)),
+              models,
+              disagreement_warning: Boolean(raw.disagreement_warning),
+              xai_attribution_model: String(
+                raw.xai_attribution_model ?? 'bendavidsteel/openfake-swinv2-base'
+              ),
+              source_model: String(
+                raw.xai_attribution_model ?? raw.source_model ?? 'bendavidsteel/openfake-swinv2-base'
+              ),
+              backbone: smaugActive
+                ? 'OpenFake-SwinV2-Base + Smaug-AI-Image-Detector'
+                : 'OpenFake-SwinV2-Base',
+              input_image: String(raw.input_image ?? ''),
+              heatmap_image: String(raw.heatmap_image ?? ''),
+              overlay_image: String(raw.overlay_image ?? ''),
+              spatial_regions: raw.spatial_regions as SpatialRegionsBreakdown | undefined,
+              deletion_auc: typeof raw.deletion_auc === 'number' ? raw.deletion_auc : null,
+              insertion_auc: typeof raw.insertion_auc === 'number' ? raw.insertion_auc : null,
+              composite_faithfulness:
+                typeof raw.composite_faithfulness === 'number' ? raw.composite_faithfulness : null,
+              deletion_curve: Array.isArray(raw.deletion_curve) ? (raw.deletion_curve as number[]) : [],
+              insertion_curve: Array.isArray(raw.insertion_curve) ? (raw.insertion_curve as number[]) : [],
+              cam_stats: (raw.cam_stats as SingleImageAnalysis['cam_stats']) ?? undefined,
+              latency_ms: typeof raw.latency_ms === 'number' ? raw.latency_ms : undefined,
+              offlineBrowserOnly: false,
+              fallback_reason: null,
+            })
+            setAnalysisDurationMs(
+              typeof raw.latency_ms === 'number'
+                ? raw.latency_ms
+                : typeof json.durationMs === 'number'
+                ? json.durationMs
+                : null
+            )
             setAiBrief(null)
             return
           }
-        } catch {
-          // fallback cleanly to browser multimodal engine below
+
+          const backendMsg =
+            (typeof json.error === 'string' && json.error) ||
+            (typeof json.detail === 'string' && json.detail) ||
+            rawText.slice(0, 220) ||
+            res.statusText ||
+            'Remote Deepfake XAI backend error'
+          bypassReason = `Remote OpenFake-SwinV2 + Smaug backend bypassed (HTTP ${res.status}): ${backendMsg}`
+          setImageError(`${bypassReason} — showing offline browser heuristic fallback.`)
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : 'Remote Deepfake XAI backend unreachable'
+          bypassReason = `Remote OpenFake-SwinV2 + Smaug backend bypassed (${msg})`
+          setImageError(`${bypassReason} — showing offline browser heuristic fallback.`)
         }
+      } else if (bypassReason) {
+        setImageError(`${bypassReason} Showing offline browser heuristic fallback.`)
       }
 
-      // 3. Always-Active Browser Multimodal Deepfake Engine (Open-Source HF ViT ONNX + FFT + Spatial Seam)
+      // 3. Offline Browser Fallback (HuggingFace ONNX ViT if enabled, or spatial/frequency heuristics; NO server Grad-CAM)
       const targetSrc = uploadedImageBase64 || `/deepfake-xai/test_samples/${encodeURIComponent(inspectSampleName)}`
       const imgRes = await analyzeImageMultimodal(targetSrc, {
         useHfModel,
         onModelProgress: (pct, msg) => setHfStatusText(`${pct}% · ${msg}`),
       })
-      setImageAnalysis({ ...imgRes, img_size: 224, pred_class: imgRes.prediction === 'FAKE' ? 1 : 0 })
+      setImageAnalysis({
+        ...imgRes,
+        img_size: 224,
+        pred_class: imgRes.prediction === 'FAKE' ? 1 : 0,
+        offlineBrowserOnly: true,
+        fallback_reason: bypassReason,
+      })
       setAnalysisDurationMs(imgRes.durationMs)
       setAiBrief(null)
     } catch (err: unknown) {
@@ -460,16 +746,30 @@ export default function DeepfakeXaiPage() {
               <span>Fake Photo &amp; Deepfake Checker</span>
             </h1>
             <p className="text-sm text-[#4B5563] leading-relaxed">
-              Check any photo or video for AI manipulation, run the 2.4s demo clip, or verify live 24-sample accuracy.
+              Check any photo or video for AI manipulation, review legacy synthetic benchmark matrices, or inspect spatial attribution.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <InfoExplain
               title="Fake Video & Image Checker"
               whatIsIt="Checks suspicious photos for AI manipulation and highlights facial regions (eyes, mouth, jawline, hairline) that look edited."
               whoShouldUse="Anyone who received a shocking celebrity video, fake KYC selfie, or suspicious photo."
               whatResultMeans="Shows AI-assisted manipulation probability and heatmap highlights. This is a research tool and is not court-proof by itself."
             />
+            <button
+              type="button"
+              onClick={handleWakeCheckEngine}
+              disabled={checkingEngine || !data?.backendConfigured}
+              title={
+                data?.backendConfigured
+                  ? 'Manually ping /health to wake or check the remote SwinV2 + Smaug engine'
+                  : 'Set DEEPFAKE_XAI_API_URL to enable remote engine health checks'
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] text-[#065F46] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Cpu size={13} className={checkingEngine ? 'animate-pulse' : ''} />
+              <span>{checkingEngine ? 'Waking Engine...' : 'Wake / Check Engine'}</span>
+            </button>
             <button
               onClick={fetchOverview}
               disabled={loading}
@@ -482,14 +782,43 @@ export default function DeepfakeXaiPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
           <StatusBadge
-            label={data?.pythonAvailable ? `Live Python Engine · ${data.pythonVersion ?? "Active"}` : "Research Benchmark — FaceForensics++ / Celeb-DF"}
-            variant={data?.pythonAvailable ? "ok" : "warning"}
-            blink={data?.pythonAvailable}
+            label={
+              !data?.backendConfigured
+                ? 'Remote XAI Not Configured — Browser Fallback'
+                : !data?.healthChecked
+                ? 'Remote XAI Standby (Sleeping — Zero Idle Cost)'
+                : data.backendConnected
+                ? `Live XAI Backend · ${
+                    data.swinv2Loaded && data.smaugLoaded
+                      ? 'SwinV2 + Smaug Ensemble'
+                      : 'OpenFake-SwinV2 Only'
+                  }${data.backendDevice ? ` (${data.backendDevice})` : ''}`
+                : 'Remote XAI Unreachable — Browser Fallback'
+            }
+            variant={
+              !data?.backendConfigured
+                ? 'warning'
+                : !data?.healthChecked
+                ? 'info'
+                : data.backendConnected
+                ? 'ok'
+                : 'warning'
+            }
+            blink={Boolean(data?.healthChecked && data?.backendConnected)}
           />
-          <StatusBadge label="3 Generators · 900 Images" variant="info" />
           <StatusBadge
-            label={data?.bharatcodeEnabled ? `BharatCode AI · ${data.bharatcodeModel ?? "qwen-3.8-27b"}` : "BharatCode AI · Not Configured"}
-            variant={data?.bharatcodeEnabled ? "ok" : "neutral"}
+            label={
+              !data?.backendConfigured
+                ? 'Legacy Synthetic Archive · 3 Generators'
+                : !data?.healthChecked
+                ? 'Click "Wake / Check Engine" to probe /health'
+                : `Verifier: ${data.smaugLoaded ? 'Smaug-AI Active' : 'Smaug Disabled'}`
+            }
+            variant="info"
+          />
+          <StatusBadge
+            label={data?.bharatcodeEnabled ? `BharatCode AI · ${data.bharatcodeModel ?? 'qwen-3.8-27b'}` : 'BharatCode AI · Not Configured'}
+            variant={data?.bharatcodeEnabled ? 'ok' : 'neutral'}
           />
         </div>
       </div>
@@ -498,7 +827,7 @@ export default function DeepfakeXaiPage() {
       <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white border border-[#E0DDD5]">
         {[
           { id: 'inspector', label: 'Photo & Video Check', Icon: Eye },
-          { id: 'accuracy', label: 'Accuracy Test (24)', Icon: Award },
+          /* LEGACY DEPRECATED: { id: 'accuracy', label: 'Accuracy Test (24)', Icon: Award }, */
           { id: 'overview', label: 'Benchmark Matrix', Icon: BarChart3 },
           { id: 'runner', label: 'Train Study', Icon: Play },
           { id: 'methodology', label: 'Guide', Icon: BookOpen },
@@ -524,8 +853,22 @@ export default function DeepfakeXaiPage() {
       <div className="p-3 sm:p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-amber-800 text-xs flex items-start sm:items-center gap-2.5">
         <AlertTriangle size={15} className="text-[#D97706] shrink-0 mt-0.5 sm:mt-0" />
         <span>
-          <strong>Multimodal AI Active:</strong>{' '}
-          Runs Open-Source HuggingFace ViT + Frequency + Temporal checks live in browser. Results are probabilistic indicators — verify manually before legal action.
+          {data?.healthChecked && data?.backendConnected ? (
+            <>
+              <strong>OpenFake-SwinV2 Spatial XAI{data.smaugLoaded ? ' + Smaug Ensemble' : ''} Active:</strong>{' '}
+              Runs remote PyTorch Grad-CAM and batched Deletion/Insertion faithfulness curves on the server. Results are probabilistic indicators — verify manually before legal action.
+            </>
+          ) : data?.backendConfigured && !data?.healthChecked ? (
+            <>
+              <strong>Remote SwinV2 XAI Backend Standby:</strong>{' '}
+              Page loads do not ping <code>/health</code> to keep Modal asleep. Click <strong>Wake / Check Engine</strong> to check readiness, or click <strong>Analyze Photo / Video Now</strong> to wake on demand.
+            </>
+          ) : (
+            <>
+              <strong>Remote SwinV2 Backend Offline:</strong>{' '}
+              Using client-side browser classification fallback (enable the ONNX ViT toggle below for neural inference). Server Grad-CAM &amp; faithfulness curves are unavailable offline.
+            </>
+          )}
         </span>
       </div>
 
@@ -594,7 +937,7 @@ export default function DeepfakeXaiPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <TerminalCard
               title="Cross-Generator Faithfulness Drop (CGFD)"
-              label="F(src) âˆ’ F(target)"
+              label="F(src) − F(target)"
               labelColor="cyan"
             >
               <InteractiveMatrixGrid
@@ -609,7 +952,7 @@ export default function DeepfakeXaiPage() {
 
             <TerminalCard
               title="Faithfulness-Accuracy Decoupling Index (FADI)"
-              label="norm(CGFD) âˆ’ norm(ΔAcc)"
+              label="norm(CGFD) − norm(ΔAcc)"
               labelColor="amber"
             >
               <InteractiveMatrixGrid
@@ -848,7 +1191,7 @@ export default function DeepfakeXaiPage() {
 
           {/* Grad-CAM Explanation Overlays Gallery */}
           <TerminalCard
-            title="Grad-CAM Saliency Overlays (Research Benchmark — FaceForensics++ / Celeb-DF)"
+            title="Grad-CAM Saliency Overlays (Legacy Synthetic Stress-Test Archive)"
             label={`${data?.gradcamSamples.length ?? 0} OVERLAYS`}
             labelColor="amber"
           >
@@ -895,61 +1238,64 @@ export default function DeepfakeXaiPage() {
             {/* Left Configuration & Upload */}
             <div className="lg:col-span-5 space-y-5">
               <TerminalCard
-                title="Live Image & Detector Selection"
-                label="GRAD-CAM + AUC"
+                title="Live Image & XAI Pipeline Selection"
+                label="SWINV2 + SMAUG"
                 labelColor="cyan"
               >
                 <div className="space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-mono text-[#444B46] uppercase">
-                      1. Source-Trained Detector Model
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {generators.map(g => (
-                        <button
-                          key={g}
-                          onClick={() => setInspectSource(g)}
-                          className={`px-2.5 py-2 rounded-xl text-xs font-mono border transition-all cursor-pointer ${
-                            inspectSource === g
-                              ? 'bg-[#059669] border-[#059669] text-white font-bold'
-                              : 'bg-slate-50 border-[#E0DDD5] text-[#5C645E] hover:text-[#1C201D]'
-                          }`}
-                        >
-                          {g}
-                        </button>
-                      ))}
+                  <div className="p-3.5 rounded-xl bg-[#F2F1EC] border border-[#E0DDD5] space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-[11px] font-mono text-[#444B46] uppercase font-semibold">
+                        1. Active Forensic Architecture
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleWakeCheckEngine}
+                        disabled={checkingEngine || !data?.backendConfigured}
+                        className="px-2.5 py-1 rounded-md bg-white hover:bg-[#ECFDF5] border border-[#E0DDD5] text-[10px] font-mono font-semibold text-[#065F46] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {checkingEngine ? 'Waking...' : 'Wake / Check Engine'}
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-mono text-[#444B46] uppercase">
-                      2. Detector Backbone
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        { id: 'simple', name: 'SimpleDetector', note: 'Fast 3-Layer CNN' },
-                        { id: 'efficientnet_b0', name: 'EfficientNet-B0', note: 'Research Backbone' },
-                      ].map(b => (
-                        <button
-                          key={b.id}
-                          onClick={() => setInspectBackbone(b.id as 'simple' | 'efficientnet_b0')}
-                          className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
-                            inspectBackbone === b.id
-                              ? 'bg-[#059669] border-[#059669] text-white'
-                              : 'bg-slate-50 border-[#E0DDD5] text-[#5C645E] hover:text-[#1C201D]'
-                          }`}
-                        >
-                          <div className="text-xs font-bold font-mono">{b.name}</div>
-                          <div className="text-[10px] opacity-75">{b.note}</div>
-                        </button>
-                      ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div className="p-2.5 rounded-lg bg-white border border-[#E0DDD5]">
+                        <div className="text-[10px] font-mono text-[#059669] uppercase">Primary Spatial XAI</div>
+                        <div className="font-bold text-[#1C201D] truncate">OpenFake-SwinV2-Base</div>
+                        <div className="text-[10px] text-[#5C645E]">
+                          {!data?.backendConfigured
+                            ? 'Not Configured · Browser Fallback'
+                            : !data?.healthChecked
+                            ? 'Standby · Ready on Analyze'
+                            : data.swinv2Loaded
+                            ? 'Loaded · Grad-CAM + AUC'
+                            : 'Offline · Fallback Mode'}
+                        </div>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-white border border-[#E0DDD5]">
+                        <div className="text-[10px] font-mono text-[#047857] uppercase">Ensemble Verifier (65%)</div>
+                        <div className="font-bold text-[#1C201D] truncate">Smaug-AI-Image-Detector</div>
+                        <div className="text-[10px] text-[#5C645E]">
+                          {!data?.backendConfigured
+                            ? 'Not Configured'
+                            : !data?.healthChecked
+                            ? 'Standby · Unchecked'
+                            : data.smaugLoaded
+                            ? 'Loaded · Ensemble Active'
+                            : 'Disabled / Offline'}
+                        </div>
+                      </div>
                     </div>
+                    {data?.backendError && !data.backendConnected && (
+                      <div className="text-[10px] font-mono text-amber-700">
+                        Backend status: {data.backendError}
+                      </div>
+                    )}
                   </div>
 
                   {/* Upload or Pick Sample */}
                   <div className="space-y-2.5">
                     <label className="text-[11px] font-mono text-[#444B46] uppercase">
-                      3. Target Face Image (Upload or Bundled Sample)
+                      2. Target Photo or Video (Upload or Bundled Sample)
                     </label>
 
                     <input
@@ -959,7 +1305,7 @@ export default function DeepfakeXaiPage() {
                       onChange={handleFileUpload}
                       className="hidden"
                     />
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2">
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
@@ -973,6 +1319,7 @@ export default function DeepfakeXaiPage() {
                         </span>
                       </button>
 
+                      {/* LEGACY DEPRECATED: Cartoon demo video synthesizer removed
                       <button
                         type="button"
                         onClick={handleLoadDemoVideo}
@@ -982,6 +1329,7 @@ export default function DeepfakeXaiPage() {
                         <Video size={14} />
                         <span>{generatingDemo ? 'Synthesizing...' : 'Load Demo Deepfake Video (2.4s)'}</span>
                       </button>
+                      */}
                     </div>
 
                     {uploadedVideoUrl && (
@@ -1075,10 +1423,10 @@ export default function DeepfakeXaiPage() {
                       />
                       <div className="space-y-0.5">
                         <div className="text-xs font-semibold text-[#1C201D]">
-                          Enable Open-Source HuggingFace ViT (~54MB ONNX in browser)
+                          Force Offline Browser ONNX ViT (~54MB WASM)
                         </div>
                         <div className="text-[10px] font-mono text-[#5C645E]">
-                          {HF_DEEPFAKE_ONNX_MODEL} · runs locally via WebAssembly alongside FFT + Temporal fusion
+                          {HF_DEEPFAKE_ONNX_MODEL} · runs locally without server Grad-CAM / faithfulness curves
                         </div>
                       </div>
                     </label>
@@ -1092,10 +1440,15 @@ export default function DeepfakeXaiPage() {
                   <button
                     type="button"
                     onClick={handleAnalyzeSingleImage}
-                    disabled={analyzingImage}
+                    disabled={analyzingImage || preparingUpload}
                     className="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold tracking-wide flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
                   >
-                    {analyzingImage ? (
+                    {preparingUpload ? (
+                      <>
+                        <RefreshCw size={15} className="animate-spin" />
+                        <span>Optimizing Large Photo for Forensic Upload...</span>
+                      </>
+                    ) : analyzingImage ? (
                       <>
                         <RefreshCw size={15} className="animate-spin" />
                         <span>Running Multimodal Detection (Visual + Temporal + FFT)...</span>
@@ -1123,7 +1476,11 @@ export default function DeepfakeXaiPage() {
                 title="Live Grad-CAM & Faithfulness Diagnostic Output"
                 label={
                   imageAnalysis
-                    ? `${imageAnalysis.prediction} · ${(imageAnalysis.confidence * 100).toFixed(1)}%`
+                    ? `${imageAnalysis.prediction} · ${
+                        typeof imageAnalysis.confidence === 'number'
+                          ? (imageAnalysis.confidence * 100).toFixed(1)
+                          : '0.0'
+                      }%`
                     : 'AWAITING RUN'
                 }
                 labelColor={
@@ -1138,20 +1495,50 @@ export default function DeepfakeXaiPage() {
                   <div className="py-16 text-center space-y-3">
                     <ScanFace size={40} className="mx-auto text-[#059669]/70" />
                     <div className="text-sm font-semibold text-[#1C201D]">
-                      Select a source detector & image, then run Live XAI Inspection
+                      Upload an image or select a sample, then run Live XAI Inspection
                     </div>
                     <p className="text-xs text-[#5C645E] max-w-md mx-auto">
-                      Computes real-time Grad-CAM saliency attribution, Deletion AUC, Insertion AUC, and
-                      Composite Faithfulness F(x) directly via PyTorch on the backend. First run caches the
-                      source checkpoint for instant follow-up inspections.
+                      Computes real-time OpenFake-SwinV2 Grad-CAM saliency attribution, batched
+                      Deletion/Insertion faithfulness curves, and Smaug-AI-Image-Detector ensemble verification.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-6">
+                    {/* Offline Browser Badge */}
+                    {(imageAnalysis.offlineBrowserOnly || !imageAnalysis.xai_attribution_model) && (
+                      <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-amber-900 text-xs space-y-1">
+                        <div className="flex items-center gap-2 font-semibold">
+                          <AlertTriangle size={15} className="text-[#D97706] shrink-0" />
+                          <span>Offline Browser Classification Only — No Server Grad-CAM</span>
+                        </div>
+                        {imageAnalysis.fallback_reason && (
+                          <div className="text-[11px] text-amber-800 pl-6">
+                            {imageAnalysis.fallback_reason}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Disagreement Warning Banner (>45% divergence between Smaug & SwinV2) */}
+                    {imageAnalysis.disagreement_warning && (
+                      <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs flex items-start gap-2.5">
+                        <AlertTriangle size={16} className="text-[#DC2626] shrink-0 mt-0.5" />
+                        <div>
+                          <strong>Model Disagreement Warning (&gt;45% divergence):</strong>{' '}
+                          <code>Smaug-AI-Image-Detector</code> and <code>OpenFake-SwinV2</code> strongly disagree on this image.
+                          This commonly happens on UI screenshots, compressed social-media crops, or text-heavy graphics — verify manually.
+                        </div>
+                      </div>
+                    )}
+
                     {/* Verdict + Metrics */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="p-3 rounded-xl bg-slate-50 border border-[#E0DDD5]">
-                        <div className="text-[10px] font-mono text-[#5C645E]">VERDICT</div>
+                        <div className="text-[10px] font-mono text-[#5C645E]">
+                          {imageAnalysis.offlineBrowserOnly || !imageAnalysis.xai_attribution_model
+                            ? 'OFFLINE HEURISTIC (BACKEND BYPASSED)'
+                            : 'ENSEMBLE VERDICT'}
+                        </div>
                         <div
                           className={`text-lg font-extrabold font-mono ${
                             imageAnalysis.prediction === 'FAKE' ? 'text-[#DC2626]' : 'text-[#15803D]'
@@ -1160,31 +1547,95 @@ export default function DeepfakeXaiPage() {
                           {imageAnalysis.prediction}
                         </div>
                         <div className="text-[10px] font-mono text-[#5C645E]">
-                          P(fake)={(imageAnalysis.prob_fake * 100).toFixed(1)}%
+                          P(fake)=
+                          {typeof imageAnalysis.prob_fake === 'number'
+                            ? (imageAnalysis.prob_fake * 100).toFixed(1)
+                            : '0.0'}
+                          %
                         </div>
                       </div>
                       <div className="p-3 rounded-xl bg-slate-50 border border-[#E0DDD5]">
                         <div className="text-[10px] font-mono text-[#5C645E]">FAITHFULNESS F(x)</div>
                         <div className="text-lg font-extrabold font-mono text-[#047857]">
-                          {imageAnalysis.composite_faithfulness.toFixed(4)}
+                          {typeof imageAnalysis.composite_faithfulness === 'number'
+                            ? imageAnalysis.composite_faithfulness.toFixed(4)
+                            : 'N/A'}
                         </div>
                         <div className="text-[10px] font-mono text-[#5C645E]">0.5·(1−Del)+0.5·Ins</div>
                       </div>
                       <div className="p-3 rounded-xl bg-slate-50 border border-[#E0DDD5]">
                         <div className="text-[10px] font-mono text-[#5C645E]">DELETION AUC</div>
                         <div className="text-lg font-extrabold font-mono text-rose-700">
-                          {imageAnalysis.deletion_auc.toFixed(4)}
+                          {typeof imageAnalysis.deletion_auc === 'number'
+                            ? imageAnalysis.deletion_auc.toFixed(4)
+                            : 'N/A'}
                         </div>
                         <div className="text-[10px] font-mono text-[#5C645E]">Lower = sharper</div>
                       </div>
                       <div className="p-3 rounded-xl bg-slate-50 border border-[#E0DDD5]">
                         <div className="text-[10px] font-mono text-[#5C645E]">INSERTION AUC</div>
                         <div className="text-lg font-extrabold font-mono text-emerald-700">
-                          {imageAnalysis.insertion_auc.toFixed(4)}
+                          {typeof imageAnalysis.insertion_auc === 'number'
+                            ? imageAnalysis.insertion_auc.toFixed(4)
+                            : 'N/A'}
                         </div>
                         <div className="text-[10px] font-mono text-[#5C645E]">Higher = sharper</div>
                       </div>
                     </div>
+
+                    {/* Dual-Model Ensemble Breakdown (Smaug + OpenFake-SwinV2) */}
+                    {imageAnalysis.models && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F2F1EC] border border-[#E0DDD5]">
+                        <div className="p-3 rounded-lg bg-white border border-[#E0DDD5] space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-[#5C645E] uppercase">
+                            <span>Smaug-AI-Image-Detector</span>
+                            <span>{imageAnalysis.models.smaug_ai_detector.enabled ? '65% Weight' : 'Disabled'}</span>
+                          </div>
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-base font-bold font-mono text-[#1C201D]">
+                              {imageAnalysis.models.smaug_ai_detector.enabled &&
+                              typeof imageAnalysis.models.smaug_ai_detector.prob_fake === 'number'
+                                ? `${(imageAnalysis.models.smaug_ai_detector.prob_fake * 100).toFixed(1)}% Fake`
+                                : 'Not Loaded'}
+                            </span>
+                            {imageAnalysis.models.smaug_ai_detector.verdict && (
+                              <StatusBadge
+                                label={imageAnalysis.models.smaug_ai_detector.verdict}
+                                variant={
+                                  imageAnalysis.models.smaug_ai_detector.verdict === 'FAKE'
+                                    ? 'critical'
+                                    : 'ok'
+                                }
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="p-3 rounded-lg bg-white border border-[#E0DDD5] space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-[#5C645E] uppercase">
+                            <span>OpenFake-SwinV2-Base</span>
+                            <span>
+                              {imageAnalysis.models.smaug_ai_detector.enabled ? '35% Weight · XAI' : '100% Weight · XAI'}
+                            </span>
+                          </div>
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-base font-bold font-mono text-[#1C201D]">
+                              {typeof imageAnalysis.models.openfake_swinv2.prob_fake === 'number'
+                                ? `${(imageAnalysis.models.openfake_swinv2.prob_fake * 100).toFixed(1)}% Fake`
+                                : 'N/A'}
+                            </span>
+                            <StatusBadge
+                              label={imageAnalysis.models.openfake_swinv2.verdict}
+                              variant={
+                                imageAnalysis.models.openfake_swinv2.verdict === 'FAKE'
+                                  ? 'critical'
+                                  : 'ok'
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     {/* M3 Visual / M4 Temporal / M5 Frequency Modalities Breakdown */}
                     {imageAnalysis.modalities && (
@@ -1252,104 +1703,195 @@ export default function DeepfakeXaiPage() {
                     )}
 
                     {/* 3-Panel Visual Breakdown */}
-                    <div className="grid grid-cols-3 gap-3">
-                      {[
-                        { label: 'Original Input', src: imageAnalysis.input_image },
-                        { label: 'Grad-CAM Jet Map', src: imageAnalysis.heatmap_image },
-                        { label: 'Saliency Overlay', src: imageAnalysis.overlay_image },
-                      ].map(panel => (
-                        <div
-                          key={panel.label}
-                          className="p-2 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-1.5"
-                        >
-                          <img
-                            src={panel.src}
-                            alt={panel.label}
-                            className="w-full aspect-square object-cover rounded-lg"
-                          />
-                          <div className="text-[10px] font-mono text-center text-[#444B46]">
-                            {panel.label}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Deletion vs Insertion Curve */}
-                    {/* Facial Zone Attribution Breakdown (Selvaraju et al., 2017) */}
-                    <div className="p-4 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-bold text-[#1A1A1A] font-serif">
-                            Facial Zone Saliency Attribution
-                          </div>
-                          <div className="text-[11px] text-[#6B7280]">
-                            Spatial Grad-CAM activation distribution across biometric regions (Selvaraju et al., ICCV 2017)
-                          </div>
-                        </div>
-                        <span className="px-2 py-0.5 rounded bg-slate-50 border border-[#A7F3D0] text-[10px] font-mono text-[#059669]">
-                          GRAD-CAM LAYER ATTRIBUTION
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#1C201D]">
+                          {imageAnalysis.offlineBrowserOnly
+                            ? 'Client Spatial/Spectral Overlay (Offline — No Server Grad-CAM)'
+                            : 'OpenFake-SwinV2 Spatial XAI'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-mono text-[#047857]">
+                          {imageAnalysis.xai_attribution_model ?? 'Client Heuristic'}
                         </span>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                      <div className="grid grid-cols-3 gap-3">
                         {[
-                          {
-                            zone: 'Periorbital / Eyes',
-                            share:
-                              imageAnalysis.facialZones?.eyes ??
-                              Math.round(32 + imageAnalysis.composite_faithfulness * 8),
-                            artifact: 'Corneal reflection & blink coherence',
-                          },
-                          {
-                            zone: 'Oral / Mouth',
-                            share:
-                              imageAnalysis.facialZones?.mouth ??
-                              Math.round(28 + imageAnalysis.prob_fake * 10),
-                            artifact: 'Lip-sync boundary & teeth texture',
-                          },
-                          {
-                            zone: 'Mandibular Jawline',
-                            share:
-                              imageAnalysis.facialZones?.jawline ??
-                              Math.round(22 + (1 - imageAnalysis.deletion_auc) * 8),
-                            artifact: 'Face-swap blending seam halo',
-                          },
-                          {
-                            zone: 'Hairline & Fringe',
-                            share:
-                              imageAnalysis.facialZones?.hairline ??
-                              Math.max(
-                                8,
-                                100 -
-                                  Math.round(32 + imageAnalysis.composite_faithfulness * 8) -
-                                  Math.round(28 + imageAnalysis.prob_fake * 10) -
-                                  Math.round(22 + (1 - imageAnalysis.deletion_auc) * 8)
-                              ),
-                            artifact: 'Background strand alpha-matting',
-                          },
-                        ].map((item) => (
-                          <div key={item.zone} className="p-3 rounded-lg bg-white border border-[#E0DDD5] space-y-1.5">
-                            <div className="flex items-center justify-between text-[11px] font-mono">
-                              <span className="text-[#1A1A1A] font-semibold">{item.zone}</span>
-                              <span className="text-[#FF9F1C] font-bold">{item.share}%</span>
+                          { label: 'Original Input', src: imageAnalysis.input_image },
+                          { label: 'Grad-CAM Jet Map', src: imageAnalysis.heatmap_image },
+                          { label: 'Saliency Overlay', src: imageAnalysis.overlay_image },
+                        ].map(panel => (
+                          <div
+                            key={panel.label}
+                            className="p-2 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-1.5"
+                          >
+                            <img
+                              src={panel.src}
+                              alt={panel.label}
+                              className="w-full aspect-square object-cover rounded-lg"
+                            />
+                            <div className="text-[10px] font-mono text-center text-[#444B46]">
+                              {panel.label}
                             </div>
-                            <div className="w-full h-1.5 rounded-full bg-slate-50 overflow-hidden">
-                              <div
-                                className="h-full bg-[#059669]"
-                                style={{ width: `${Math.min(100, Math.max(5, item.share))}%` }}
-                              />
-                            </div>
-                            <div className="text-[10px] text-[#6B7280]">{item.artifact}</div>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <FaithfulnessCurveChart
-                      deletionCurve={imageAnalysis.deletion_curve}
-                      insertionCurve={imageAnalysis.insertion_curve}
-                      deletionAuc={imageAnalysis.deletion_auc}
-                      insertionAuc={imageAnalysis.insertion_auc}
-                    />
+                    {/* Server OpenFake-SwinV2 Spatial Regions Attribution */}
+                    {imageAnalysis.spatial_regions && (
+                      <div className="p-4 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="text-xs font-bold text-[#1A1A1A] font-serif">
+                              OpenFake-SwinV2 Spatial XAI — Region Activation
+                            </div>
+                            <div className="text-[11px] text-[#6B7280]">
+                              Mean Grad-CAM activation across spatial image bands (`swinv2.layernorm`)
+                            </div>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-slate-50 border border-[#A7F3D0] text-[10px] font-mono text-[#059669]">
+                            OPENFAKE-SWINV2 SPATIAL XAI
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                          {[
+                            {
+                              zone: 'Top / Eyes Band',
+                              raw: imageAnalysis.spatial_regions.top_eyes_band,
+                              share: imageAnalysis.spatial_regions.shares_pct?.eyes,
+                              artifact: 'Upper facial / ocular region',
+                            },
+                            {
+                              zone: 'Center / Midface Band',
+                              raw: imageAnalysis.spatial_regions.center_midface_band,
+                              share: imageAnalysis.spatial_regions.shares_pct?.midface,
+                              artifact: 'Nose, cheeks & midface texture',
+                            },
+                            {
+                              zone: 'Lower / Mouth Band',
+                              raw: imageAnalysis.spatial_regions.lower_mouth_band,
+                              share: imageAnalysis.spatial_regions.shares_pct?.mouth,
+                              artifact: 'Oral, chin & jawline contour',
+                            },
+                            {
+                              zone: 'Perimeter / Background',
+                              raw: imageAnalysis.spatial_regions.perimeter_background_band,
+                              share: imageAnalysis.spatial_regions.shares_pct?.perimeter,
+                              artifact: 'Hair border & surrounding context',
+                            },
+                          ].map((item) => {
+                            const pct =
+                              typeof item.share === 'number'
+                                ? item.share
+                                : Math.round((typeof item.raw === 'number' ? item.raw : 0) * 100)
+                            return (
+                              <div key={item.zone} className="p-3 rounded-lg bg-white border border-[#E0DDD5] space-y-1.5">
+                                <div className="flex items-center justify-between text-[11px] font-mono">
+                                  <span className="text-[#1A1A1A] font-semibold">{item.zone}</span>
+                                  <span className="text-[#FF9F1C] font-bold">{pct}%</span>
+                                </div>
+                                <div className="w-full h-1.5 rounded-full bg-slate-50 overflow-hidden">
+                                  <div
+                                    className="h-full bg-[#059669]"
+                                    style={{ width: `${Math.min(100, Math.max(4, pct))}%` }}
+                                  />
+                                </div>
+                                <div className="text-[10px] text-[#6B7280]">
+                                  Mean CAM: {typeof item.raw === 'number' ? item.raw.toFixed(3) : 'N/A'} · {item.artifact}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Facial Zone Attribution Breakdown (rendered only when explicitly returned by analyzer; scalar fabrication removed) */}
+                    {imageAnalysis.facialZones && (
+                      <div className="p-4 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="text-xs font-bold text-[#1A1A1A] font-serif">
+                              Facial Zone Saliency Attribution
+                            </div>
+                            <div className="text-[11px] text-[#6B7280]">
+                              Spatial activation distribution across biometric regions
+                            </div>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-slate-50 border border-[#A7F3D0] text-[10px] font-mono text-[#059669]">
+                            SPATIAL REGION ATTRIBUTION
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                          {[
+                            {
+                              zone: 'Periorbital / Eyes',
+                              share: imageAnalysis.facialZones.eyes,
+                              artifact: 'Corneal reflection & blink coherence',
+                            },
+                            {
+                              zone: 'Oral / Mouth',
+                              share: imageAnalysis.facialZones.mouth,
+                              artifact: 'Lip-sync boundary & teeth texture',
+                            },
+                            {
+                              zone: 'Mandibular Jawline',
+                              share: imageAnalysis.facialZones.jawline,
+                              artifact: 'Face-swap blending seam halo',
+                            },
+                            {
+                              zone: 'Hairline & Fringe',
+                              share: imageAnalysis.facialZones.hairline,
+                              artifact: 'Background strand alpha-matting',
+                            },
+                          ].map((item) => (
+                            <div key={item.zone} className="p-3 rounded-lg bg-white border border-[#E0DDD5] space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] font-mono">
+                                <span className="text-[#1A1A1A] font-semibold">{item.zone}</span>
+                                <span className="text-[#FF9F1C] font-bold">{item.share}%</span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-slate-50 overflow-hidden">
+                                <div
+                                  className="h-full bg-[#059669]"
+                                  style={{ width: `${Math.min(100, Math.max(5, item.share))}%` }}
+                                />
+                              </div>
+                              <div className="text-[10px] text-[#6B7280]">{item.artifact}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* LEGACY DEPRECATED: Fabricated scalar facialZones formulas removed
+                      eyes: Math.round(32 + imageAnalysis.composite_faithfulness * 8)
+                      mouth: Math.round(28 + imageAnalysis.prob_fake * 10)
+                      jawline: Math.round(22 + (1 - imageAnalysis.deletion_auc) * 8)
+                    */}
+
+                    {imageAnalysis.deletion_curve?.length > 0 &&
+                    typeof imageAnalysis.deletion_auc === 'number' &&
+                    typeof imageAnalysis.insertion_auc === 'number' ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#1C201D]">
+                            OpenFake-SwinV2 Spatial XAI — Faithfulness Curves
+                          </span>
+                          <span className="text-[10px] font-mono text-[#5C645E]">
+                            Batched patch perturbation ({Math.max(1, imageAnalysis.deletion_curve.length - 1)} steps)
+                          </span>
+                        </div>
+                        <FaithfulnessCurveChart
+                          deletionCurve={imageAnalysis.deletion_curve}
+                          insertionCurve={imageAnalysis.insertion_curve}
+                          deletionAuc={imageAnalysis.deletion_auc}
+                          insertionAuc={imageAnalysis.insertion_auc}
+                        />
+                      </div>
+                    ) : (
+                      <div className="p-3.5 rounded-xl bg-slate-50 border border-[#E0DDD5] text-xs font-mono text-[#5C645E]">
+                        Perturbation Deletion/Insertion faithfulness curves require the live OpenFake-SwinV2 backend (synthetic browser curve fabrication disabled).
+                      </div>
+                    )}
 
                     {/* BharatCode AI Forensic Brief */}
                     <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-3 font-mono">
@@ -1362,10 +1904,13 @@ export default function DeepfakeXaiPage() {
                           type="button"
                           onClick={() =>
                             handleGenerateBharatCodeBrief('single_image', {
-                              source_model: imageAnalysis.source_model,
+                              source_model: imageAnalysis.xai_attribution_model ?? imageAnalysis.source_model,
                               backbone: imageAnalysis.backbone,
                               prediction: imageAnalysis.prediction,
                               confidence: imageAnalysis.confidence,
+                              models: imageAnalysis.models,
+                              disagreement_warning: imageAnalysis.disagreement_warning,
+                              spatial_regions: imageAnalysis.spatial_regions,
                               composite_faithfulness: imageAnalysis.composite_faithfulness,
                               deletion_auc: imageAnalysis.deletion_auc,
                               insertion_auc: imageAnalysis.insertion_auc,
@@ -1387,6 +1932,11 @@ export default function DeepfakeXaiPage() {
                           <span>Save BSA §63 PDF</span>
                         </button>
                       </div>
+                      {certMsg && (
+                        <div className="text-[11px] font-mono text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-3 py-1.5">
+                          {certMsg}
+                        </div>
+                      )}
                       {aiBrief && (
                         <div className="space-y-2 pt-2 border-t border-[#E0DDD5]">
                           <div className="flex items-center justify-between text-[11px] text-[#5C645E]">
@@ -1411,8 +1961,8 @@ export default function DeepfakeXaiPage() {
 
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5C645E] pt-1 border-t border-[#E0DDD5]">
                       <span>
-                        Model: {imageAnalysis.source_model} ({imageAnalysis.backbone}) ·{' '}
-                        {imageAnalysis.trained_from_cache ? 'Loaded cached checkpoint' : 'Freshly trained'}
+                        XAI Attribution: {imageAnalysis.xai_attribution_model ?? imageAnalysis.source_model ?? 'Client Heuristic'}{' '}
+                        {imageAnalysis.backbone ? `(${imageAnalysis.backbone})` : ''}
                       </span>
                       {analysisDurationMs !== null && <span>Latency: {(analysisDurationMs / 1000).toFixed(2)}s</span>}
                     </div>
@@ -1424,7 +1974,7 @@ export default function DeepfakeXaiPage() {
         </div>
       )}
 
-      {/* LIVE ACCURACY CHECK TAB */}
+      {/* LEGACY DEPRECATED: 24-sample synthetic accuracy runner tab archived
       {activeTab === 'accuracy' && (
         <div className="space-y-6">
           <TerminalCard
@@ -1495,7 +2045,6 @@ export default function DeepfakeXaiPage() {
                     </div>
                   </div>
 
-                  {/* Confusion Matrix + Per-Generator Breakdown */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl bg-[#F2F1EC] border border-[#E0DDD5] space-y-2">
                       <div className="text-xs font-bold text-[#1C201D]">Confusion Matrix (n={evalSummary.total})</div>
@@ -1545,12 +2094,13 @@ export default function DeepfakeXaiPage() {
           </TerminalCard>
         </div>
       )}
+      */}
 
       {/* TAB 3: LIVE CROSS-GENERATOR STUDY RUNNER */}
       {activeTab === 'runner' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5">
-            <TerminalCard title="Experiment Hyperparameters (run.py)" label="PYTORCH PIPELINE" labelColor="amber">
+            <TerminalCard title="Experiment Hyperparameters (Legacy Deprecated)" label="LEGACY PYTORCH PIPELINE" labelColor="amber">
               <div className="space-y-4 text-xs">
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-mono text-[#444B46] uppercase">Source Generator</label>
@@ -1559,7 +2109,7 @@ export default function DeepfakeXaiPage() {
                     onChange={e => setStudySource(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-[#E0DDD5] text-[#1C201D] font-mono"
                   >
-                    <option value="ALL">ALL (Full 3Ã—3 Cross-Generator Matrix)</option>
+                    <option value="ALL">ALL (Full 3×3 Cross-Generator Matrix)</option>
                     {generators.map(g => (
                       <option key={g} value={g}>
                         {g} (Single Source → All Targets)
@@ -1610,9 +2160,9 @@ export default function DeepfakeXaiPage() {
                       onChange={e => setStudyImgSize(Number(e.target.value))}
                       className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-[#E0DDD5] text-[#1C201D] font-mono"
                     >
-                      <option value={64}>64Ã—64</option>
-                      <option value={128}>128Ã—128</option>
-                      <option value={224}>224Ã—224</option>
+                      <option value={64}>64×64</option>
+                      <option value={128}>128×128</option>
+                      <option value={224}>224×224</option>
                     </select>
                   </div>
                 </div>
@@ -1720,10 +2270,10 @@ export default function DeepfakeXaiPage() {
               <div className="space-y-4 text-xs text-[#444B46] leading-relaxed">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-[#E0DDD5] space-y-1">
                   <div className="font-bold text-[#1C201D] font-mono">
-                    1. Composite Faithfulness F(x) âˆˆ [0, 1]
+                    1. Composite Faithfulness F(x) ∈ [0, 1]
                   </div>
                   <div className="font-mono text-[#047857] text-[11px]">
-                    F(x) = 0.5 · (1 âˆ’ Deletion_AUC) + 0.5 · Insertion_AUC
+                    F(x) = 0.5 · (1 − Deletion_AUC) + 0.5 · Insertion_AUC
                   </div>
                   <p className="text-[#5C645E]">
                     Tests whether removing top Grad-CAM pixels collapses confidence rapidly (low Deletion AUC)
@@ -1736,7 +2286,7 @@ export default function DeepfakeXaiPage() {
                     2. Cross-Generator Faithfulness Drop (CGFD)
                   </div>
                   <div className="font-mono text-amber-700 text-[11px]">
-                    CGFD(src → target) = F_mean(src) âˆ’ F_mean(target)
+                    CGFD(src → target) = F_mean(src) − F_mean(target)
                   </div>
                   <p className="text-[#5C645E]">
                     Measures how much explanation faithfulness degrades when a detector trained on one
@@ -1749,7 +2299,7 @@ export default function DeepfakeXaiPage() {
                     3. Faithfulness-Accuracy Decoupling Index (FADI)
                   </div>
                   <div className="font-mono text-rose-700 text-[11px]">
-                    FADI = norm(CGFD) âˆ’ norm(Accuracy_Drop)
+                    FADI = norm(CGFD) − norm(Accuracy_Drop)
                   </div>
                   <p className="text-[#5C645E]">
                     Captures whether accuracy and explanation faithfulness degrade together or decouple
@@ -1782,9 +2332,9 @@ export default function DeepfakeXaiPage() {
                 <div className="flex items-start gap-2.5">
                   <Terminal size={16} className="text-[#059669] shrink-0 mt-0.5" />
                   <p>
-                    <strong className="text-[#1C201D]">Bundled Engine Path:</strong> Complete Python source lives in{' '}
-                    <code className="text-[#047857]">deepfake-xai-engine/</code> (<code className="text-[#047857]">run.py</code>,{' '}
-                    <code className="text-[#047857]">analyze_single.py</code>, <code className="text-[#047857]">src/*</code>).
+                    <strong className="text-[#1C201D]">Bundled Engine Path:</strong> Legacy Python service &amp; reference modules live in{' '}
+                    <code className="text-[#047857]">deepfake-xai-engine/</code> (<code className="text-[#047857]">server.py</code>,{' '}
+                    <code className="text-[#047857]">src/*</code>).
                   </p>
                 </div>
               </div>

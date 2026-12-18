@@ -1,12 +1,24 @@
-torch>=2.0
-torchvision>=0.15
-numpy
-pillow
-matplotlib
-scikit-learn
-opencv-python
+# =============================================================================
+# TRINETRA Deepfake XAI Engine — Python Dependencies
+# =============================================================================
+# PyTorch installation notes (not pinned here so environments stay clean):
+#   • Hugging Face Docker Space (CPU wheels):
+#       pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   • Modal Cloud (`modal_app.py`):
+#       Installed explicitly in modal.Image.pip_install(...)
+#   • Local Testing (CPU or CUDA):
+#       pip install torch torchvision
+# =============================================================================
+
 fastapi>=0.111.0
 uvicorn[standard]>=0.29.0
 python-multipart>=0.0.9
+pillow>=10.0.0
+numpy>=1.26.0
+opencv-python-headless>=4.9.0
+transformers>=4.41.0
+safetensors>=0.4.3
 huggingface_hub>=0.23.0
-timm>=1.0.3
+sentence-transformers>=3.0.0
+accelerate>=0.30.0
+einops>=0.8.0

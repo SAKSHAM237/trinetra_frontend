@@ -9,22 +9,32 @@ interface ExplainPayload {
 
 function buildDeterministicBrief(payload: ExplainPayload): string {
   if (payload.kind === 'single_image') {
-    const pred = String(payload.data.prediction ?? 'UNKNOWN')
-    const src = String(payload.data.source_model ?? 'Unknown')
-    const backbone = String(payload.data.backbone ?? 'simple')
-    const f = Number(payload.data.composite_faithfulness ?? 0)
-    const delAuc = Number(payload.data.deletion_auc ?? 0)
-    const insAuc = Number(payload.data.insertion_auc ?? 0)
+    const pred = String(payload.data.prediction ?? payload.data.verdict ?? 'UNKNOWN')
+    const src = String(payload.data.xai_attribution_model ?? payload.data.source_model ?? 'Unknown')
+    const backbone = String(payload.data.backbone ?? 'OpenFake-SwinV2')
+    const rawF = payload.data.composite_faithfulness
+    const rawDel = payload.data.deletion_auc
+    const rawIns = payload.data.insertion_auc
+    const f = typeof rawF === 'number' && Number.isFinite(rawF) ? rawF : null
+    const delAuc = typeof rawDel === 'number' && Number.isFinite(rawDel) ? rawDel : null
+    const insAuc = typeof rawIns === 'number' && Number.isFinite(rawIns) ? rawIns : null
     const conf = Number(payload.data.confidence ?? 0)
 
     const verdictNote =
-      f >= 0.6
+      f === null
+        ? 'Faithfulness perturbation AUCs were not computed (offline client mode).'
+        : f >= 0.6
         ? 'Grad-CAM saliency aligns strongly with decisive manipulation pixels (high faithfulness).'
         : 'Moderate saliency concentration; verify secondary regions before evidentiary filing.'
 
+    const faithLine =
+      f !== null && delAuc !== null && insAuc !== null
+        ? `2. EXPLANATION FAITHFULNESS: Composite F(x) = ${f.toFixed(4)} | Deletion AUC = ${delAuc.toFixed(4)} | Insertion AUC = ${insAuc.toFixed(4)}. ${verdictNote}`
+        : `2. EXPLANATION FAITHFULNESS: ${verdictNote}`
+
     return [
-      `1. FORENSIC VERDICT: ${pred} (${(conf * 100).toFixed(1)}% confidence) via ${src}-trained ${backbone} detector.`,
-      `2. EXPLANATION FAITHFULNESS: Composite F(x) = ${f.toFixed(4)} | Deletion AUC = ${delAuc.toFixed(4)} | Insertion AUC = ${insAuc.toFixed(4)}. ${verdictNote}`,
+      `1. FORENSIC VERDICT: ${pred} (${(conf * 100).toFixed(1)}% confidence) via ${src} (${backbone}).`,
+      faithLine,
       `3. STATUTORY CONTEXT (INDIA): Preserve original input hash + Grad-CAM overlay under Section 63 of Bharatiya Sakshya Adhiniyam (BSA 2023); if malicious impersonation is confirmed, cite IT Act Section 66D / BNS Section 319.`,
     ].join('\n\n')
   }
@@ -67,9 +77,13 @@ export async function POST(req: NextRequest) {
       }
     )
 
-    const brief = harnessRes.content && !harnessRes.content.includes('[LLM_OFFLINE]')
-      ? harnessRes.content
-      : fallbackBrief
+    const isOfflineKernel =
+      !harnessRes.content ||
+      harnessRes.provider === 'deterministic-kernel' ||
+      harnessRes.content.includes('[LLM_OFFLINE]') ||
+      harnessRes.content.includes('[DETERMINISTIC_SECURITY_KERNEL]')
+
+    const brief = isOfflineKernel ? fallbackBrief : harnessRes.content
 
     return NextResponse.json({
       success: true,

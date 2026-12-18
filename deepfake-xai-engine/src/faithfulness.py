@@ -1,3 +1,6 @@
+# LEGACY DEPRECATED: This legacy CNN faithfulness evaluation module is superseded by
+# the upcoming SwinV2 XAI backend and retained solely for archival reference (math helpers).
+
 """
 faithfulness.py
 ----------------

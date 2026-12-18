@@ -2,37 +2,140 @@
 """
 TRINETRA Deepfake XAI Inference Service (FastAPI)
 --------------------------------------------------
-Exposes live HTTP endpoints for Panel 11 (/deepfake-xai):
-  - GET  /health   : Service & dependency readiness check
-  - POST /analyze  : Accepts image upload (or base64) and runs either:
-      1) HuggingFace `honi05/deepfake-detection` (EfficientNet-B4 + Grad-CAM), or
-      2) Local PyTorch Grad-CAM + Deletion/Insertion Faithfulness pipeline (`analyze_single.py`)
+Serves live dual-model deepfake forensics & spatial explainability across:
+  1. Modal serverless cloud (`modal_app.py`)
+  2. Local testing (`uvicorn server:app --port 8011`)
+  3. Hugging Face Docker Space (`Dockerfile`, port 7860)
 
-Run locally:
-  uvicorn server:app --host 0.0.0.0 --port 8011
+Models:
+  - Primary XAI Model : `bendavidsteel/openfake-swinv2-base`
+  - Ensemble Verifier : `abacusai/Smaug-AI-Image-Detector` (gated by `ENABLE_SMAUG`)
 """
 
+from __future__ import annotations
+
+import asyncio
 import base64
 import io
+import logging
 import os
-import subprocess
 import sys
 import tempfile
-import json
-from typing import Optional
+import time
+from contextlib import asynccontextmanager
+from typing import Any, Dict, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "src"))
+SRC_DIR = os.path.join(ROOT, "src")
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
+
+from swinv2_xai import SWINV2_MODEL_ID, SwinV2XAIAnalyzer
+
+SMAUG_MODEL_ID = "abacusai/Smaug-AI-Image-Detector"
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("trinetra-deepfake-xai")
+
+_inference_lock = asyncio.Lock()
+
+
+def _is_smaug_enabled() -> bool:
+    return os.getenv("ENABLE_SMAUG", "true").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
+def _load_smaug_detector(hf_token: Optional[str]) -> Optional[Any]:
+    """Loads `abacusai/Smaug-AI-Image-Detector`, degrading cleanly on failure."""
+    try:
+        from huggingface_hub import snapshot_download
+
+        smaug_dir = snapshot_download(SMAUG_MODEL_ID, token=hf_token)
+        if smaug_dir not in sys.path:
+            sys.path.insert(0, smaug_dir)
+
+        from smaug_image_detect import SmaugImageDetect
+
+        detector = SmaugImageDetect.from_pretrained(SMAUG_MODEL_ID)
+        logger.info("Loaded Smaug verifier from %s", SMAUG_MODEL_ID)
+        return detector
+    except Exception as exc:
+        logger.warning(
+            "Smaug-AI-Image-Detector unavailable; falling back to OpenFake-SwinV2 only: %s",
+            exc,
+        )
+        return None
+
+
+def _run_smaug_inference(detector: Any, pil_img: Image.Image) -> float:
+    """Runs Smaug prediction, accepting PIL Image or temp PNG fallback."""
+    try:
+        raw_score = detector(pil_img)
+    except Exception:
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+            tmp_path = tmp.name
+        try:
+            pil_img.save(tmp_path, format="PNG")
+            raw_score = detector(tmp_path)
+        finally:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+
+    if isinstance(raw_score, dict):
+        for key in ("prob_fake", "fake", "score", "probability"):
+            if key in raw_score:
+                raw_score = raw_score[key]
+                break
+
+    score = float(raw_score)
+    return max(0.0, min(1.0, score))
+
+
+@asynccontextmanager
+async def lifespan(fastapi_app: FastAPI):
+    hf_token = os.getenv("HF_TOKEN") or None
+    enable_smaug = _is_smaug_enabled()
+
+    fastapi_app.state.swinv2_analyzer = None
+    fastapi_app.state.smaug_detector = None
+    fastapi_app.state.enable_smaug = enable_smaug
+
+    try:
+        logger.info("Loading OpenFake-SwinV2 analyzer (%s)...", SWINV2_MODEL_ID)
+        fastapi_app.state.swinv2_analyzer = SwinV2XAIAnalyzer(
+            model_id=SWINV2_MODEL_ID,
+            token=hf_token,
+        )
+        logger.info(
+            "OpenFake-SwinV2 ready on device=%s",
+            fastapi_app.state.swinv2_analyzer.device,
+        )
+    except Exception as exc:
+        logger.error("Failed to load OpenFake-SwinV2 at startup: %s", exc)
+
+    if enable_smaug:
+        fastapi_app.state.smaug_detector = _load_smaug_detector(hf_token)
+    else:
+        logger.info("ENABLE_SMAUG=false — running OpenFake-SwinV2 only.")
+
+    yield
+
 
 app = FastAPI(
     title="TRINETRA Deepfake XAI Service",
-    version="1.0.0",
-    description="Live Grad-CAM & Deletion/Insertion Faithfulness inference service for TRINETRA",
+    version="2.0.0",
+    description="OpenFake-SwinV2 Grad-CAM + Faithfulness + Smaug Ensemble Deepfake API",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -43,123 +146,156 @@ app.add_middleware(
 )
 
 
-def _try_honi05_inference(image_bytes: bytes) -> Optional[dict]:
-    """
-    Attempts inference via HuggingFace `honi05/deepfake-detection` if `huggingface_hub`
-    and `timm` are installed and reachable. Returns None if unavailable.
-    """
-    try:
-        import torch
-        import torchvision.transforms as T
-        from huggingface_hub import hf_hub_download
-        import timm  # noqa: F401
-    except ImportError:
-        return None
-
-    try:
-        model_path = hf_hub_download(
-            repo_id="honi05/deepfake-detection",
-            filename="best_model.pth",
-            local_files_only=False,
-        )
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        checkpoint = torch.load(model_path, map_location=device, weights_only=False)
-
-        model = timm.create_model("efficientnet_b4", pretrained=False, num_classes=2)
-        state = checkpoint.get("model_state_dict", checkpoint) if isinstance(checkpoint, dict) else checkpoint
-        model.load_state_dict(state, strict=False)
-        model.to(device).eval()
-
-        pil_img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-        tfm = T.Compose([
-            T.Resize((224, 224)),
-            T.ToTensor(),
-            T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-        ])
-        x = tfm(pil_img).unsqueeze(0).to(device)
-        with torch.no_grad():
-            logits = model(x)
-            probs = torch.softmax(logits, dim=1)[0]
-            prob_real = float(probs[0].item())
-            prob_fake = float(probs[1].item())
-            pred_idx = int(torch.argmax(probs).item())
-
-        return {
-            "source_model": "honi05/deepfake-detection",
-            "backbone": "efficientnet_b4",
-            "prediction": "FAKE" if pred_idx == 1 else "REAL",
-            "pred_class": pred_idx,
-            "prob_real": round(prob_real, 4),
-            "prob_fake": round(prob_fake, 4),
-            "confidence": round(max(prob_real, prob_fake), 4),
-        }
-    except Exception:
-        return None
-
-
 @app.get("/health")
-def health():
-    has_torch = False
-    try:
-        import torch  # noqa: F401
-        has_torch = True
-    except ImportError:
-        pass
+def health() -> Dict[str, Any]:
+    analyzer: Optional[SwinV2XAIAnalyzer] = getattr(app.state, "swinv2_analyzer", None)
+    smaug = getattr(app.state, "smaug_detector", None)
+    device = str(analyzer.device) if analyzer is not None else "unavailable"
+
     return {
         "status": "ok",
-        "service": "trinetra-deepfake-xai",
-        "torch_available": has_torch,
-        "hf_model": "honi05/deepfake-detection",
+        "device": device,
+        "swinv2_loaded": analyzer is not None,
+        "smaug_loaded": smaug is not None,
+        "xai_model": SWINV2_MODEL_ID,
+        "verifier_model": SMAUG_MODEL_ID,
+    }
+
+
+def _run_pipeline_sync(
+    analyzer: SwinV2XAIAnalyzer,
+    smaug_detector: Optional[Any],
+    enable_smaug: bool,
+    pil_img: Image.Image,
+) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+
+    swinv2_res = analyzer.analyze(pil_img)
+    swinv2_prob = float(swinv2_res["prob_fake"])
+    swinv2_verdict = swinv2_res["verdict"]
+
+    smaug_prob: Optional[float] = None
+    smaug_verdict: Optional[str] = None
+    smaug_used = False
+
+    if enable_smaug and smaug_detector is not None:
+        try:
+            smaug_prob = round(_run_smaug_inference(smaug_detector, pil_img), 4)
+            smaug_verdict = "FAKE" if smaug_prob >= 0.5 else "REAL"
+            smaug_used = True
+        except Exception as exc:
+            logger.warning("Smaug inference failed; using SwinV2-only verdict: %s", exc)
+
+    if smaug_used and smaug_prob is not None:
+        ensemble_prob = round(0.65 * smaug_prob + 0.35 * swinv2_prob, 4)
+        disagreement_warning = abs(smaug_prob - swinv2_prob) > 0.45
+    else:
+        ensemble_prob = round(swinv2_prob, 4)
+        disagreement_warning = False
+
+    verdict = "FAKE" if ensemble_prob >= 0.5 else "REAL"
+    confidence = round(max(ensemble_prob, 1.0 - ensemble_prob), 4)
+    latency_ms = int(round((time.perf_counter() - t0) * 1000))
+
+    return {
+        "verdict": verdict,
+        "prob_fake": ensemble_prob,
+        "prob_real": round(1.0 - ensemble_prob, 4),
+        "confidence": confidence,
+        "models": {
+            "openfake_swinv2": {
+                "prob_fake": round(swinv2_prob, 4),
+                "verdict": swinv2_verdict,
+            },
+            "smaug_ai_detector": {
+                "prob_fake": smaug_prob,
+                "verdict": smaug_verdict,
+                "enabled": smaug_used,
+            },
+        },
+        "disagreement_warning": disagreement_warning,
+        "xai_attribution_model": SWINV2_MODEL_ID,
+        "input_image": swinv2_res["input_image"],
+        "heatmap_image": swinv2_res["heatmap_image"],
+        "overlay_image": swinv2_res["overlay_image"],
+        "spatial_regions": swinv2_res["spatial_regions"],
+        "deletion_curve": swinv2_res["deletion_curve"],
+        "insertion_curve": swinv2_res["insertion_curve"],
+        "deletion_auc": swinv2_res["deletion_auc"],
+        "insertion_auc": swinv2_res["insertion_auc"],
+        "composite_faithfulness": swinv2_res["composite_faithfulness"],
+        "cam_stats": swinv2_res["cam_stats"],
+        "latency_ms": latency_ms,
     }
 
 
 @app.post("/predict")
 @app.post("/analyze")
 async def analyze(
-    file: Optional[UploadFile] = File(default=None),
-    image_base64: Optional[str] = Form(default=None),
-    source: str = Form(default="StyleGAN2"),
-    backbone: str = Form(default="simple"),
-    use_hf: bool = Form(default=False),
-):
+    request: Request,
+    file: UploadFile | None = File(default=None),
+) -> Dict[str, Any]:
+    analyzer: Optional[SwinV2XAIAnalyzer] = getattr(app.state, "swinv2_analyzer", None)
+    if analyzer is None:
+        raise HTTPException(
+            status_code=503,
+            detail="OpenFake-SwinV2 model is not loaded on this server.",
+        )
+
+    raw_bytes: Optional[bytes] = None
     if file is not None:
         raw_bytes = await file.read()
-    elif image_base64:
-        payload = image_base64.split(",", 1)[-1]
-        raw_bytes = base64.b64decode(payload)
+        if not raw_bytes:
+            raise HTTPException(status_code=400, detail="Uploaded `file` is empty.")
     else:
-        raise HTTPException(status_code=400, detail="Provide an image file or image_base64")
+        content_type = request.headers.get("content-type", "").lower()
+        image_base64: Optional[str] = None
 
-    # Run full Grad-CAM + Deletion/Insertion Faithfulness via analyze_single.py
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-        tmp_path = tmp.name
-        Image.open(io.BytesIO(raw_bytes)).convert("RGB").save(tmp_path, format="PNG")
+        if "application/json" in content_type or not content_type:
+            try:
+                body = await request.json()
+            except Exception as exc:
+                if "application/json" in content_type:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Invalid JSON request body: {exc}",
+                    )
+                body = None
+            if isinstance(body, dict) and isinstance(body.get("image_base64"), str):
+                image_base64 = body["image_base64"].strip()
+
+        if image_base64:
+            payload = image_base64.split(",", 1)[-1].strip()
+            try:
+                raw_bytes = base64.b64decode(payload, validate=True)
+            except Exception:
+                try:
+                    raw_bytes = base64.b64decode(payload)
+                except Exception as exc:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Invalid base64 image payload: {exc}",
+                    )
+
+    if not raw_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail='Provide either a multipart `file` upload or JSON `{ "image_base64": "..." }`.',
+        )
 
     try:
-        cmd = [
-            sys.executable,
-            os.path.join(ROOT, "analyze_single.py"),
-            "--image",
-            tmp_path,
-            "--source",
-            source,
-            "--backbone",
-            backbone if backbone in ("simple", "efficientnet_b0") else "simple",
-            "--no_pretrained",
-        ]
-        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=180)
-        if proc.returncode != 0:
-            raise HTTPException(status_code=500, detail=proc.stderr.strip() or "Inference failed")
+        pil_img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image payload: {exc}")
 
-        lines = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
-        result = json.loads(lines[-1])
+    smaug_detector = getattr(app.state, "smaug_detector", None)
+    enable_smaug = bool(getattr(app.state, "enable_smaug", False))
 
-        if use_hf:
-            hf_res = _try_honi05_inference(raw_bytes)
-            if hf_res:
-                result["hf_secondary_verdict"] = hf_res
-
-        return {"success": True, "analysis": result}
-    finally:
-        if os.path.exists(tmp_path):
-            os.unlink(tmp_path)
+    async with _inference_lock:
+        return await asyncio.to_thread(
+            _run_pipeline_sync,
+            analyzer,
+            smaug_detector,
+            enable_smaug,
+            pil_img,
+        )

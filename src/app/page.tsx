@@ -49,7 +49,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     color: 'from-indigo-500 to-purple-600',
     category: 'both',
     badge: 'AI Vision Transformer',
-    summaryEn: 'Scan photos and video clips to check if a face or voice was generated using artificial intelligence (AI) or altered.',
+    summaryEn: 'Scan photos and video clips to check if a face was generated using artificial intelligence (AI) or altered.',
     summaryHi: 'फोटो या वीडियो अपलोड करके जांचें कि क्या चेहरा AI से बदला गया है या असली कैमरा फोटो है।',
     whenToUseEn: 'Use when you see suspicious viral videos, altered matrimonial photos, or video calls asking for emergency UPI money.',
     whenToUseHi: 'जब कोई संदिग्ध वीडियो कॉल, वायरल क्लिप या अनजान शादी/नौकरी की फोटो देखकर शक हो।',

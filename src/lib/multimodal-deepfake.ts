@@ -51,9 +51,9 @@ export interface MultimodalAnalysisResult {
   input_image: string
   heatmap_image: string
   overlay_image: string
-  deletion_auc: number
-  insertion_auc: number
-  composite_faithfulness: number
+  deletion_auc: number | null
+  insertion_auc: number | null
+  composite_faithfulness: number | null
   deletion_curve: number[]
   insertion_curve: number[]
   modalities: ModalityBreakdown
@@ -390,6 +390,7 @@ function renderSaliencyVisuals(
   }
 }
 
+/* LEGACY DEPRECATED: Synthetic power-law Deletion/Insertion curve fabrication disabled so it cannot pose as real XAI.
 function computeFaithfulnessCurves(gray: Float32Array, saliency: Float32Array, baseProbFake: number) {
   const N = 64
   // Rank 8x8 blocks (64 blocks total) by mean saliency
@@ -440,6 +441,7 @@ function computeFaithfulnessCurves(gray: Float32Array, saliency: Float32Array, b
 
   return { deletion_curve, insertion_curve, deletion_auc, insertion_auc, composite_faithfulness }
 }
+*/
 
 // ---------------------------------------------------------------------------
 // Load Image from URL / DataURL
@@ -542,7 +544,7 @@ export async function analyzeImageMultimodal(
   const confidence = Number(Math.max(prob_fake, prob_real).toFixed(4))
 
   const visuals = renderSaliencyVisuals(img, frameRes.saliency)
-  const curves = computeFaithfulnessCurves(frameRes.gray, frameRes.saliency, prob_fake)
+  // LEGACY DEPRECATED: synthetic Math.pow curve fabrication removed; true faithfulness requires backend XAI.
 
   return {
     mediaType: 'image',
@@ -555,7 +557,11 @@ export async function analyzeImageMultimodal(
     input_image: visuals.inputUrl,
     heatmap_image: visuals.heatmapUrl,
     overlay_image: visuals.overlayUrl,
-    ...curves,
+    deletion_auc: null,
+    insertion_auc: null,
+    composite_faithfulness: null,
+    deletion_curve: [],
+    insertion_curve: [],
     modalities: {
       visualScore: frameRes.visualScore,
       temporalScore: null,
@@ -693,7 +699,7 @@ export async function analyzeVideoMultimodal(
 
   const peakDetail = frameDetails[peakIdx]
   const peakVis = renderSaliencyVisuals(rawCanvases[peakIdx].canvas, peakDetail.saliency)
-  const curves = computeFaithfulnessCurves(peakDetail.gray, peakDetail.saliency, prob_fake)
+  // LEGACY DEPRECATED: synthetic Math.pow curve fabrication removed; true faithfulness requires backend XAI.
 
   return {
     mediaType: 'video',
@@ -708,7 +714,11 @@ export async function analyzeVideoMultimodal(
     input_image: peakVis.inputUrl,
     heatmap_image: peakVis.heatmapUrl,
     overlay_image: peakVis.overlayUrl,
-    ...curves,
+    deletion_auc: null,
+    insertion_auc: null,
+    composite_faithfulness: null,
+    deletion_curve: [],
+    insertion_curve: [],
     modalities: {
       visualScore: Number(avgVisual.toFixed(4)),
       temporalScore,
@@ -729,6 +739,7 @@ export async function analyzeVideoMultimodal(
   }
 }
 
+/* LEGACY DEPRECATED: Cartoon canvas demo video synthesizer archived prior to SwinV2 XAI backend.
 // ---------------------------------------------------------------------------
 // Real Playable Demo Deepfake Video Generator (HTML5 Canvas -> WebM MediaRecorder)
 // ---------------------------------------------------------------------------
@@ -935,3 +946,4 @@ export async function runLiveAccuracyCheck(
     rows,
   }
 }
+*/
