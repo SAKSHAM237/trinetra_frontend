@@ -152,7 +152,7 @@ export default function MentorPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-140px)] min-h-[600px] overflow-hidden bg-[#FFFFFF] rounded-xl border border-[#E0DDD5] shadow-xs">
+    <div className="flex h-[calc(100svh-140px)] min-h-[600px] overflow-hidden bg-[#FFFFFF] rounded-xl border border-[#E0DDD5] shadow-tinted-soft">
       {/* Main Chat Column */}
       <div className="flex-1 flex flex-col min-w-0 border-r border-[#E0DDD5]">
         {/* Terminal Header */}
@@ -261,7 +261,7 @@ export default function MentorPage() {
               <div className="p-4 rounded-2xl glass-card text-xs text-[#5C645E] space-y-2 flex-1 animate-pulse">
                 <div className="flex items-center gap-2">
                   <span>Synthesizing tactical defense response</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
                 </div>
                 <div className="h-2.5 bg-slate-50 rounded w-5/6" />
                 <div className="h-2.5 bg-slate-50 rounded w-2/3" />
@@ -300,7 +300,7 @@ export default function MentorPage() {
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !loading) sendMessage(input) }}
               placeholder="Ask about active attacks, BNS 2023 legal sections, ransomware containment..."
-              className="flex-1 text-xs bg-transparent outline-none text-[#1C201D] placeholder:text-slate-500"
+              className="flex-1 text-xs bg-transparent text-[#1C201D] placeholder:text-[#5C645E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] rounded"
               disabled={loading}
             />
             <button

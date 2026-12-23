@@ -315,7 +315,7 @@ export default function CyberIRPage() {
                           type="text"
                           value={firForm.victim_name}
                           onChange={e => setFirForm({ ...firForm, victim_name: e.target.value })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         />
                       </div>
                       <div>
@@ -324,7 +324,7 @@ export default function CyberIRPage() {
                           type="text"
                           value={firForm.victim_dob}
                           onChange={e => setFirForm({ ...firForm, victim_dob: e.target.value })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         />
                       </div>
                     </div>
@@ -334,7 +334,7 @@ export default function CyberIRPage() {
                         type="text"
                         value={firForm.victim_address}
                         onChange={e => setFirForm({ ...firForm, victim_address: e.target.value })}
-                        className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                        className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                       />
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export default function CyberIRPage() {
                         <select
                           value={firForm.incident_type}
                           onChange={e => setFirForm({ ...firForm, incident_type: e.target.value })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         >
                           <option value="online_financial_fraud">Online Financial Fraud</option>
                           <option value="ransomware">Ransomware Extortion</option>
@@ -364,7 +364,7 @@ export default function CyberIRPage() {
                           type="date"
                           value={firForm.incident_date}
                           onChange={e => setFirForm({ ...firForm, incident_date: e.target.value })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         />
                       </div>
                       <div>
@@ -373,7 +373,7 @@ export default function CyberIRPage() {
                           type="text"
                           value={firForm.incident_time}
                           onChange={e => setFirForm({ ...firForm, incident_time: e.target.value })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         />
                       </div>
                     </div>
@@ -384,7 +384,7 @@ export default function CyberIRPage() {
                         rows={4}
                         value={firForm.incident_description}
                         onChange={e => setFirForm({ ...firForm, incident_description: e.target.value })}
-                        className="w-full p-3 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                        className="w-full p-3 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                       />
                     </div>
                   </div>
@@ -402,7 +402,7 @@ export default function CyberIRPage() {
                             ...firForm,
                             financial_details: { ...firForm.financial_details, amount: e.target.value }
                           })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         />
                       </div>
                       <div>
@@ -414,7 +414,7 @@ export default function CyberIRPage() {
                             ...firForm,
                             financial_details: { ...firForm.financial_details, transaction_id: e.target.value }
                           })}
-                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-indigo-500 outline-none transition-colors"
+                          className="w-full p-2.5 bg-slate-50 border border-[#E0DDD5] rounded-xl text-[#1C201D] text-xs focus:border-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] transition-colors"
                         />
                       </div>
                     </div>
@@ -429,7 +429,7 @@ export default function CyberIRPage() {
                   <button
                     onClick={generateFIR}
                     disabled={firLoading}
-                    className="w-full py-3.5 px-6 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-40 text-[#1C201D] font-semibold text-xs rounded-full shadow-lg shadow-indigo-950/40 border border-[#A7F3D0] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-6 bg-ease-emerald disabled:opacity-40 text-white font-semibold text-xs whitespace-nowrap rounded-full shadow-tinted-emerald border border-[#047857] transition-[transform,opacity] flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <FileText size={16} />
                     <span>{firLoading ? 'Synthesizing BNS 2023 + IT Act FIR...' : 'Generate Legal Cyber FIR & Court PDF'}</span>
@@ -473,7 +473,7 @@ export default function CyberIRPage() {
                       <a
                         href={firResult.downloadUrl}
                         download={`${firResult.firNumber}.pdf`}
-                        className="flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-[#1C201D] font-semibold text-xs rounded-full shadow-sm transition-all"
+                        className="flex items-center gap-1.5 px-4 py-1.5 bg-ease-emerald text-white font-semibold text-xs whitespace-nowrap rounded-full shadow-tinted-emerald transition-[transform,opacity]"
                       >
                         <Download size={13} />
                         <span>Download PDF</span>

@@ -34,7 +34,7 @@ export function RiskDial({ value, size = 80 }: RiskDialProps) {
         <circle
           cx={cx} cy={cy} r={radius}
           fill="none"
-          stroke="#1e293b"
+          stroke="#2A332D"
           strokeWidth={strokeWidth}
           strokeDasharray={`${arcLength} ${circumference - arcLength}`}
           strokeDashoffset={0}
@@ -63,21 +63,23 @@ export function RiskDial({ value, size = 80 }: RiskDialProps) {
           fontFamily="'JetBrains Mono', monospace"
           fontWeight="700"
           fill={arcColor}
+          style={{ fontVariantNumeric: 'tabular-nums slashed-zero' }}
         >
           {clamped}
         </text>
         <text
           x={cx} y={cy + size * 0.18}
           textAnchor="middle" dominantBaseline="middle"
-          fontSize={size * 0.11}
+          fontSize={Math.max(10, size * 0.12)}
           fontFamily="'JetBrains Mono', monospace"
-          fontWeight="400"
+          fontWeight="500"
           fill="#5C645E"
+          style={{ fontVariantNumeric: 'tabular-nums slashed-zero' }}
         >
           /100
         </text>
       </svg>
-      <span className="font-mono text-slate-600 tracking-widest" style={{ fontSize: '7px' }}>
+      <span className="font-mono text-[11px] font-medium text-[#5C645E] tracking-wider uppercase whitespace-nowrap">
         SYS_POSTURE
       </span>
     </div>

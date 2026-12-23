@@ -107,14 +107,14 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-10 sm:pt-24 px-3 sm:px-4 bg-slate-900/50 backdrop-blur-xs"
+      className="fade-group fixed inset-0 z-[100] flex items-start justify-center pt-10 sm:pt-24 px-3 sm:px-4 bg-[#0B0F0C]/55 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] text-[#1A1A1A]"
+        className="relative w-full max-w-2xl rounded-xl bg-[#FFFFFF] border border-[#E0DDD5] shadow-tinted-forest overflow-hidden flex flex-col max-h-[85svh] text-[#1C201D]"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center px-4 py-3.5 border-b border-[#E5E7EB] bg-[#F8F9FA] gap-3">
+        <div className="flex items-center px-4 py-3.5 border-b border-[#E0DDD5] bg-[#F2F1EC] gap-3">
           <Search size={18} className="text-[#059669] shrink-0" />
           <input
             ref={inputRef}
@@ -125,12 +125,13 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               setQuery(e.target.value)
               setSelectedIndex(0)
             }}
-            className="flex-1 bg-transparent text-sm text-[#1A1A1A] placeholder:text-[#6B7280] outline-none font-sans"
+            className="flex-1 bg-transparent text-sm text-[#1C201D] placeholder:text-[#5C645E] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D97706] rounded-md px-1 font-sans"
           />
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="text-[#6B7280] hover:text-[#1A1A1A] p-1 rounded-lg hover:bg-[#E5E7EB]/60 transition-colors cursor-pointer"
+            className="text-[#5C645E] hover:text-[#1C201D] p-1 rounded-lg hover:bg-[#E0DDD5]/60 transition-colors cursor-pointer whitespace-nowrap"
           >
             <X size={16} />
           </button>
@@ -143,9 +144,10 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 No tools match <span className="text-[#1A1A1A] font-semibold">&quot;{query}&quot;</span>
               </p>
               {query.length > 2 && (
-                <button
+                  <button
+                  type="button"
                   onClick={() => navigateTo(`/intel?q=${encodeURIComponent(query)}`)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-xs font-semibold text-[#059669] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-xs font-semibold whitespace-nowrap text-[#047857] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
                 >
                   <span>Search &quot;{query}&quot; in Latest Threats</span>
                   <ArrowRight size={13} />

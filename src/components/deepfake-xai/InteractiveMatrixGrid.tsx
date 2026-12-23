@@ -93,7 +93,7 @@ export function InteractiveMatrixGrid({
                         type="button"
                         onClick={() => onSelectPair?.(pair)}
                         title={`${src} → ${tgt} | Acc: ${(pair.src_accuracy * 100).toFixed(0)}% → ${(pair.target_accuracy * 100).toFixed(0)}% | Faithfulness: ${pair.src_faithfulness.toFixed(3)} → ${pair.target_faithfulness.toFixed(3)}`}
-                        className={`w-full p-3 rounded-lg border text-center transition-all hover:scale-[1.03] cursor-pointer ${getCellStyle(
+                        className={`w-full p-3 rounded-lg border text-center transition-transform duration-150 hover:scale-[1.03] cursor-pointer ${getCellStyle(
                           metric,
                           val
                         )}`}
@@ -101,7 +101,7 @@ export function InteractiveMatrixGrid({
                         <div className="text-sm font-bold">
                           {val >= 0 ? `+${val.toFixed(2)}` : val.toFixed(2)}
                         </div>
-                        <div className="text-[9px] opacity-75 mt-0.5">
+                        <div className="text-[10px] font-medium opacity-80 mt-0.5">
                           ΔAcc {(pair.accuracy_drop * 100).toFixed(0)}%
                         </div>
                       </button>

@@ -379,7 +379,7 @@ export default function MessageCheckerPage() {
               value={msgText}
               onChange={(e) => setMsgText(e.target.value)}
               placeholder="Example: Your SBI KYC is expired, click this link to verify..."
-              className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] p-3.5 text-sm text-[#1E2420] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#059669] focus:bg-[#FFFFFF]"
+              className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] p-3.5 text-sm text-[#1E2420] placeholder:text-[#9CA3AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669] focus:bg-[#FFFFFF]"
             />
           </div>
 
@@ -395,7 +395,7 @@ export default function MessageCheckerPage() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://example-suspicious-link.top"
-                className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3.5 py-2.5 text-sm font-mono text-[#1E2420] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#059669] focus:bg-[#FFFFFF]"
+                className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3.5 py-2.5 text-sm font-mono text-[#1E2420] placeholder:text-[#9CA3AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669] focus:bg-[#FFFFFF]"
               />
             </div>
 

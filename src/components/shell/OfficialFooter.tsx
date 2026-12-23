@@ -18,21 +18,23 @@ export function OfficialFooter() {
               TRINETRA
             </span>
             <button
+              type="button"
               onClick={() => setPolicyModal('policies')}
-              className="hover:text-[#F59E0B] transition-colors cursor-pointer"
+              className="hover:text-[#F59E0B] transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('Privacy', 'गोपनीयता')}
             </button>
             <button
+              type="button"
               onClick={() => setPolicyModal('terms')}
-              className="hover:text-[#F59E0B] transition-colors cursor-pointer"
+              className="hover:text-[#F59E0B] transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('Terms', 'नियम')}
             </button>
-            <Link href="/research" className="hover:text-[#F59E0B] transition-colors">
+            <Link href="/research" className="hover:text-[#F59E0B] transition-colors whitespace-nowrap">
               {t('Research & Sources', 'शोध और स्रोत')}
             </Link>
-            <span className="inline-flex items-center gap-1 text-[#34D399] font-medium">
+            <span className="inline-flex items-center gap-1 text-[#34D399] font-medium whitespace-nowrap">
               <Lock size={12} />
               Zero Cloud Storage (store: false)
             </span>
@@ -41,10 +43,10 @@ export function OfficialFooter() {
           <div className="flex items-center gap-3">
             <a
               href="tel:1930"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F1D1D]/45 border border-[#DC2626]/60 text-[#FECACA] font-semibold hover:bg-[#991B1B]/60 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F1D1D]/50 border border-[#DC2626]/60 text-[#FECACA] font-semibold whitespace-nowrap hover:bg-[#991B1B]/65 transition-colors"
             >
               <PhoneCall size={12} />
-              <span>{t('Emergency: 1930', 'आपातकालीन: 1930')}</span>
+              <span>{t('Urgent · 1930 Helpline', 'आपातकालीन: 1930')}</span>
             </a>
           </div>
         </div>
@@ -52,7 +54,7 @@ export function OfficialFooter() {
 
       {policyModal && (
         <div
-          className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          className="fade-group fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[#0B0F0C]/55 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           onClick={() => setPolicyModal(null)}

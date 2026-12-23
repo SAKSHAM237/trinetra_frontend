@@ -32,7 +32,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'संदेश और लिंक जांचें (Scam Checker)',
     href: '/nlp',
     icon: MessageSquare,
-    color: 'from-emerald-500 to-teal-600',
+    color: 'bg-ease-emerald shadow-tinted-emerald',
     category: 'both',
     badge: '90+ Antivirus Engines',
     summaryEn: 'Paste any suspicious SMS, WhatsApp forward, or website link to check if it is a fraud, phishing trap, or bank scam.',
@@ -46,7 +46,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'नकली वीडियो और फोटो जांचें (Deepfake Lab)',
     href: '/deepfake-xai',
     icon: ScanFace,
-    color: 'from-indigo-500 to-purple-600',
+    color: 'bg-ease-forest shadow-tinted-forest',
     category: 'both',
     badge: 'AI Vision Transformer',
     summaryEn: 'Scan photos and video clips to check if a face was generated using artificial intelligence (AI) or altered.',
@@ -60,7 +60,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'फोटो से गुप्त लोकेशन और डेटा हटाएं (EXIF Clean)',
     href: '/exif',
     icon: Microscope,
-    color: 'from-teal-500 to-emerald-600',
+    color: 'bg-ease-emerald shadow-tinted-emerald',
     category: 'citizen',
     badge: '100% Zero-Trust Privacy',
     summaryEn: 'Your mobile photos contain hidden home GPS coordinates and camera serials. Strip them with 1 click before sharing online.',
@@ -74,7 +74,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'पुलिस शिकायत / e-FIR पत्र बनाएं',
     href: '/incident',
     icon: AlertOctagon,
-    color: 'from-amber-500 to-orange-600',
+    color: 'bg-ease-amber shadow-tinted-amber',
     category: 'both',
     badge: 'BNS 2023 · Legal Ready',
     summaryEn: 'Generate an official, legally structured cyber crime complaint letter for police and banks under Indian BNS laws.',
@@ -88,7 +88,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'डेटा लीक और पासवर्ड जांच (Leak Check)',
     href: '/breach',
     icon: KeyRound,
-    color: 'from-rose-500 to-pink-600',
+    color: 'bg-ease-crimson shadow-tinted-crimson',
     category: 'citizen',
     badge: 'k-Anonymity Secured',
     summaryEn: 'Check if your email or password has been stolen in historical internet data leaks — verified safely without revealing passwords.',
@@ -102,7 +102,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: '24/7 एआई साइबर सुरक्षा सहायक (AI Assistant)',
     href: '/mentor',
     icon: Bot,
-    color: 'from-sky-500 to-blue-600',
+    color: 'bg-ease-emerald shadow-tinted-emerald',
     category: 'citizen',
     badge: 'Sovereign Indic AI',
     summaryEn: 'Ask any cybersecurity question in plain Hindi or English and get instant, trusted step-by-step guidance from sovereign AI.',
@@ -116,7 +116,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'गॉड्स आई 3D अर्थ थ्रेट ग्लोब (God\'s Eye)',
     href: '/intel',
     icon: Radar,
-    color: 'from-cyan-500 to-blue-600',
+    color: 'bg-ease-forest shadow-tinted-forest',
     category: 'enterprise',
     badge: 'Live Flights, Ships & Orbits',
     summaryEn: 'Interactive 3D Earth showing live commercial aircraft, ships, CelesTrak satellites, earthquakes, and active cyber attacks.',
@@ -130,7 +130,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'आपातकालीन साइबर रिस्पांस गाइड (IR Playbooks)',
     href: '/cyber-ir',
     icon: Scale,
-    color: 'from-red-500 to-rose-600',
+    color: 'bg-ease-crimson shadow-tinted-crimson',
     category: 'enterprise',
     badge: 'SANS PICERL · CERT-In',
     summaryEn: 'Step-by-step emergency playbooks on what to do in the first 60 minutes of a ransomware attack, server breach, or hack.',
@@ -144,7 +144,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'साइबर सुरक्षा सीखें और क्विज़ खेलें (Academy)',
     href: '/academy',
     icon: GraduationCap,
-    color: 'from-violet-500 to-purple-600',
+    color: 'bg-ease-amber shadow-tinted-amber',
     category: 'citizen',
     badge: 'Free Interactive Games',
     summaryEn: 'Simple interactive lessons and spot-the-scam challenges designed for families, school students, and office staff.',
@@ -158,7 +158,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'सुरक्षित कोड और कमियां स्कैनर (Code Scanner)',
     href: '/devsec',
     icon: Code2,
-    color: 'from-slate-600 to-zinc-800',
+    color: 'bg-ease-forest shadow-tinted-forest',
     category: 'enterprise',
     badge: 'Developers & IT Teams',
     summaryEn: 'Paste application code to spot exposed API tokens, SQL injections, and security flaws before hackers find them.',
@@ -172,7 +172,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'साइबर जागरूकता वीडियो स्क्रिप्ट बनाएं',
     href: '/video-gen',
     icon: Video,
-    color: 'from-amber-600 to-yellow-600',
+    color: 'bg-ease-amber shadow-tinted-amber',
     category: 'both',
     badge: 'Community Education',
     summaryEn: 'Generate short 1-minute educational video scripts and WhatsApp safety briefings to warn your local community.',
@@ -186,7 +186,7 @@ const COMPREHENSIVE_TOOLS: SafetyTool[] = [
     hiName: 'शोध, भारतीय कानून और लाइव एपीआई (APIs & Laws)',
     href: '/research',
     icon: BookOpen,
-    color: 'from-emerald-600 to-teal-700',
+    color: 'bg-ease-emerald shadow-tinted-emerald',
     category: 'both',
     badge: '10 Citations · Open Standards',
     summaryEn: 'Transparent disclosure of all peer-reviewed research papers, statutory Indian laws (BNS, BSA §63), and active API keys.',
@@ -273,15 +273,15 @@ export default function DashboardPage() {
           1. PAYPAL-STYLE CLEAN HERO SECTION WITH SEGMENTED PILL SWITCHER
       ========================================================================== */}
       <section className="text-center pt-4 sm:pt-8 pb-6 px-4 space-y-6">
-        {/* Segmented Mode Switcher (PayPal Business/Personal Pill Switcher) */}
-        <div className="inline-flex p-1.5 rounded-full bg-[#E8E6DE] dark:bg-[#1E2420] border border-[#D5D2C8] dark:border-[#323D36] shadow-inner">
+        {/* Segmented Mode Switcher */}
+        <div className="inline-flex flex-wrap justify-center p-1.5 rounded-full bg-[#EEEDE6] dark:bg-[#1E2420] border border-[#D5D2C8] dark:border-[#323D36] shadow-inner">
           <button
             type="button"
             onClick={() => setActiveAudience('all')}
-            className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
               activeAudience === 'all'
-                ? 'bg-white dark:bg-[#0D120F] text-[#1C201D] dark:text-white shadow-md'
-                : 'text-[#5C645E] dark:text-[#94A3B8] hover:text-[#1C201D]'
+                ? 'bg-white dark:bg-[#0D120F] text-[#1C201D] dark:text-white shadow-tinted-soft'
+                : 'text-[#5C645E] dark:text-[#B4C0B9] hover:text-[#1C201D]'
             }`}
           >
             {t('All 12 Tools', 'सभी 12 टूल्स')}
@@ -289,44 +289,44 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setActiveAudience('citizen')}
-            className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeAudience === 'citizen'
-                ? 'bg-white dark:bg-[#0D120F] text-[#1C201D] dark:text-white shadow-md'
-                : 'text-[#5C645E] dark:text-[#94A3B8] hover:text-[#1C201D]'
+                ? 'bg-white dark:bg-[#0D120F] text-[#1C201D] dark:text-white shadow-tinted-soft'
+                : 'text-[#5C645E] dark:text-[#B4C0B9] hover:text-[#1C201D]'
             }`}
           >
-            <User size={14} className="text-emerald-600" />
+            <User size={14} className="text-emerald-600 shrink-0" />
             <span>{t('For Citizens & Families', 'नागरिक और परिवार')}</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveAudience('enterprise')}
-            className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeAudience === 'enterprise'
-                ? 'bg-white dark:bg-[#0D120F] text-[#1C201D] dark:text-white shadow-md'
-                : 'text-[#5C645E] dark:text-[#94A3B8] hover:text-[#1C201D]'
+                ? 'bg-white dark:bg-[#0D120F] text-[#1C201D] dark:text-white shadow-tinted-soft'
+                : 'text-[#5C645E] dark:text-[#B4C0B9] hover:text-[#1C201D]'
             }`}
           >
-            <Building2 size={14} className="text-sky-600" />
+            <Building2 size={14} className="text-[#059669] shrink-0" />
             <span>{t('For Businesses & Police', 'कंपनियां और पुलिस')}</span>
           </button>
         </div>
 
-        {/* Big Bold Headline (PayPal Typography) */}
+        {/* Big Bold Headline */}
         <div className="space-y-3 max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-            <ShieldCheck size={14} className="text-emerald-600" />
+            <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
             <span>{t('National Sovereign Cyber Defense · 100% Free for Everyone', 'राष्ट्रीय संप्रभु साइबर सुरक्षा · हर नागरिक के लिए निःशुल्क')}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#1C201D] dark:text-white tracking-tight leading-[1.15]">
             {t('One Platform for All Your', 'आपकी ऑनलाइन सुरक्षा और')} <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600">
+            <span className="text-transparent bg-clip-text bg-ease-hero-text">
               {t('Online Safety & Fraud Protection', 'डिजिटल सुरक्षा का संपूर्ण समाधान')}
             </span>
           </h1>
 
-          <p className="text-sm sm:text-lg text-[#5C645E] dark:text-[#A1A1AA] max-w-3xl mx-auto leading-relaxed pt-2">
+          <p className="text-sm sm:text-lg text-[#5C645E] dark:text-[#B4C0B9] max-w-3xl mx-auto leading-relaxed pt-2">
             {t(
               'Verify suspicious WhatsApp links, spot AI deepfakes, clean private photo locations, and file cyber police complaints in seconds — fast, easy, and completely confidential.',
               'व्हाट्सएप लिंक की जांच करें, नकली AI वीडियो पहचानें, फोटो से गुप्त लोकेशन हटाएं और पुलिस शिकायत 2 मिनट में तैयार करें — बिना किसी तकनीकी ज्ञान के।'
@@ -334,70 +334,70 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {/* Primary Call-To-Action Buttons (PayPal Style Pill Buttons) */}
+        {/* Primary Call-To-Action Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
           <Link
             href="/nlp"
-            className="px-6 py-3.5 rounded-full bg-[#1C201D] hover:bg-black text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-md hover:scale-[1.02]"
+            className="px-6 py-3.5 rounded-full bg-[#1C201D] hover:bg-[#111512] text-white dark:bg-ease-emerald font-bold text-sm sm:text-base whitespace-nowrap flex items-center gap-2.5 transition-[transform,opacity,background-color] duration-150 shadow-tinted-forest hover:scale-[1.02]"
           >
-            <MessageSquare size={18} className="text-emerald-400" />
+            <MessageSquare size={18} className="text-emerald-400 shrink-0" />
             <span>{t('Check a Scam Link or SMS', 'संदिग्ध लिंक या SMS जांचें')}</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={16} className="shrink-0" />
           </Link>
 
           <Link
             href="/deepfake-xai"
-            className="px-6 py-3.5 rounded-full bg-white dark:bg-[#1E2420] hover:bg-slate-50 border border-[#D5D2C8] dark:border-[#3E4B42] text-[#1C201D] dark:text-white font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-xs hover:scale-[1.02]"
+            className="px-6 py-3.5 rounded-full bg-white dark:bg-[#1E2420] hover:bg-[#F2F1EC] border border-[#D5D2C8] dark:border-[#3E4B42] text-[#1C201D] dark:text-white font-bold text-sm sm:text-base whitespace-nowrap flex items-center gap-2.5 transition-[transform,background-color] duration-150 shadow-tinted-soft hover:scale-[1.02]"
           >
-            <ScanFace size={18} className="text-indigo-600 dark:text-indigo-400" />
+            <ScanFace size={18} className="text-[#059669] dark:text-emerald-400 shrink-0" />
             <span>{t('Verify Deepfake Photo / Video', 'नकली फोटो या वीडियो जांचें')}</span>
           </Link>
 
           <a
             href="tel:1930"
-            className="px-6 py-3.5 rounded-full bg-red-50 dark:bg-red-950/60 hover:bg-red-100 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all"
+            className="px-6 py-3.5 rounded-full bg-red-50 dark:bg-red-950/60 hover:bg-red-100 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 font-bold text-sm sm:text-base whitespace-nowrap flex items-center gap-2.5 transition-colors shadow-tinted-soft"
           >
-            <PhoneCall size={17} className="text-red-600 animate-bounce" />
-            <span>{t('Helpline: Call 1930', 'हेल्पलाइन: 1930 पर कॉल करें')}</span>
+            <PhoneCall size={17} className="text-red-700 dark:text-red-300 shrink-0" />
+            <span>{t('Urgent Helpline: Call 1930', 'आपातकालीन: 1930 पर कॉल करें')}</span>
           </a>
         </div>
       </section>
 
       {/* =========================================================================
-          2. LIVE TRUST & TELEMETRY STRIP (NASA, VIRUSTOTAL, BNS STATUTES)
+          2. LIVE TRUST & TELEMETRY STRIP (whitespace over extra alignment lines)
       ========================================================================== */}
-      <section className="rounded-2xl bg-white dark:bg-[#151B17] border border-[#E0DDD5] dark:border-[#263329] p-4 sm:p-5 shadow-xs">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center divide-y md:divide-y-0 md:divide-x divide-[#E0DDD5] dark:divide-[#263329]">
-          <div className="pt-2 md:pt-0 space-y-1">
-            <div className="text-[11px] font-mono text-[#5C645E] dark:text-[#94A3B8] uppercase">Antivirus Engines</div>
+      <section className="rounded-2xl bg-white dark:bg-[#151B17] border border-[#E0DDD5] dark:border-[#263329] px-5 py-5 sm:px-6 shadow-tinted-soft">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+          <div className="space-y-1">
+            <div className="text-[11px] font-mono font-medium text-[#5C645E] dark:text-[#B4C0B9] uppercase">Antivirus Engines</div>
             <div className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400 font-mono">
               90+ Engines Live
             </div>
-            <div className="text-[11px] text-[#5C645E] dark:text-[#94A3B8]">VirusTotal v3 · Google Safe Browsing</div>
+            <div className="text-[11px] text-[#5C645E] dark:text-[#B4C0B9]">VirusTotal v3 · Google Safe Browsing</div>
           </div>
 
-          <div className="pt-2 md:pt-0 space-y-1">
-            <div className="text-[11px] font-mono text-[#5C645E] dark:text-[#94A3B8] uppercase">Sovereign Law Ready</div>
+          <div className="space-y-1">
+            <div className="text-[11px] font-mono font-medium text-[#5C645E] dark:text-[#B4C0B9] uppercase">Sovereign Law Ready</div>
             <div className="text-base sm:text-lg font-black text-amber-700 dark:text-amber-400 font-mono">
               BNS 2023 · BSA §63
             </div>
-            <div className="text-[11px] text-[#5C645E] dark:text-[#94A3B8]">Legal Courtroom Admissible e-FIR</div>
+            <div className="text-[11px] text-[#5C645E] dark:text-[#B4C0B9]">Legal Courtroom Admissible e-FIR</div>
           </div>
 
-          <div className="pt-2 md:pt-0 space-y-1">
-            <div className="text-[11px] font-mono text-[#5C645E] dark:text-[#94A3B8] uppercase">Citizen Privacy</div>
-            <div className="text-base sm:text-lg font-black text-sky-700 dark:text-sky-400 font-mono">
+          <div className="space-y-1">
+            <div className="text-[11px] font-mono font-medium text-[#5C645E] dark:text-[#B4C0B9] uppercase">Citizen Privacy</div>
+            <div className="text-base sm:text-lg font-black text-[#047857] dark:text-emerald-400 font-mono">
               Zero-Trust Local
             </div>
-            <div className="text-[11px] text-[#5C645E] dark:text-[#94A3B8]">No Phone No. or Aadhaar Stored</div>
+            <div className="text-[11px] text-[#5C645E] dark:text-[#B4C0B9]">No Phone No. or Aadhaar Stored</div>
           </div>
 
-          <div className="pt-2 md:pt-0 space-y-1">
-            <div className="text-[11px] font-mono text-[#5C645E] dark:text-[#94A3B8] uppercase">Global OSINT Feeds</div>
-            <div className="text-base sm:text-lg font-black text-purple-700 dark:text-purple-400 font-mono">
+          <div className="space-y-1">
+            <div className="text-[11px] font-mono font-medium text-[#5C645E] dark:text-[#B4C0B9] uppercase">Global OSINT Feeds</div>
+            <div className="text-base sm:text-lg font-black text-[#1E2420] dark:text-[#E5E2DA] font-mono">
               {livePulse ? `${livePulse.satCount} Sats · ${livePulse.eqCount} Quakes` : 'NASA · CelesTrak'}
             </div>
-            <div className="text-[11px] text-[#5C645E] dark:text-[#94A3B8]">Live 3D Blue Marble Telemetry</div>
+            <div className="text-[11px] text-[#5C645E] dark:text-[#B4C0B9]">Live 3D Blue Marble Telemetry</div>
           </div>
         </div>
       </section>
@@ -429,7 +429,7 @@ export default function DashboardPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('Search any tool (e.g. SMS, Photo)...', 'टूल खोजें (जैसे: SMS, फोटो, e-FIR)...')}
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#D5D2C8] dark:border-[#323D36] bg-white dark:bg-[#151B17] text-xs text-[#1C201D] dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#D5D2C8] dark:border-[#323D36] bg-white dark:bg-[#151B17] text-xs text-[#1C201D] dark:text-white placeholder:text-[#5C645E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
           />
         </div>
       </div>
@@ -442,15 +442,15 @@ export default function DashboardPage() {
           <Link
             key={tool.id}
             href={tool.href}
-            className="group rounded-2xl bg-white dark:bg-[#151B17] border border-[#E0DDD5] dark:border-[#263329] p-5 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all shadow-xs hover:shadow-xl hover:-translate-y-0.5 flex flex-col justify-between"
+            className="group rounded-2xl bg-white dark:bg-[#151B17] border border-[#E0DDD5] dark:border-[#263329] p-5 hover:border-emerald-500 dark:hover:border-emerald-500 transition-[transform,border-color,box-shadow] duration-150 shadow-tinted-soft hover:shadow-tinted-elev hover:-translate-y-0.5 flex flex-col justify-between"
           >
             <div className="space-y-4">
               {/* Header: Icon + Badge */}
               <div className="flex items-start justify-between gap-3">
-                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${tool.color} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>
+                <div className={`w-12 h-12 rounded-2xl ${tool.color} text-white flex items-center justify-center group-hover:scale-105 transition-transform duration-150 shrink-0`}>
                   <tool.icon size={22} className="text-white" />
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#202A23] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wide whitespace-nowrap bg-[#EEEDE6] dark:bg-[#202A23] text-[#343D37] dark:text-[#D2DCD6]">
                   {tool.badge}
                 </span>
               </div>
@@ -481,9 +481,9 @@ export default function DashboardPage() {
             </div>
 
             {/* Launch Action Button */}
-            <div className="pt-4 mt-2 border-t border-[#F2F1EC] dark:border-[#1E2821] flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+            <div className="pt-4 mt-2 flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform duration-150">
               <span>{t('Open Tool & Scan Now', 'टूल खोलें और जांचें')}</span>
-              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-150" />
             </div>
           </Link>
         ))}
@@ -525,17 +525,17 @@ export default function DashboardPage() {
       {/* =========================================================================
           6. EMERGENCY ASSISTANCE & HELPLINE 1930 BANNER
       ========================================================================== */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#1E2420] to-[#0A0E0C] text-white p-6 sm:p-8 space-y-4 shadow-xl border border-[#323D36]">
+      <section className="rounded-2xl bg-ease-forest text-white p-6 sm:p-8 space-y-4 shadow-tinted-forest border border-[#323D36]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/50 text-red-300 text-xs font-bold">
-              <PhoneCall size={13} className="text-red-400 animate-bounce" />
-              <span>National Cyber Crime Helpline: 1930 (Toll-Free 24x7)</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-bold">
+              <PhoneCall size={13} className="text-red-300 shrink-0" />
+              <span>Urgent · National Cyber Crime Helpline: 1930 (Toll-Free 24x7)</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black text-white">
               {t('Trapped in an Online Financial Fraud?', 'क्या आपके साथ कोई ऑनलाइन ठगी या धोखाधड़ी हुई है?')}
             </h3>
-            <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#D2DCD6] leading-relaxed">
               {t(
                 'Under Ministry of Home Affairs rules, calling 1930 within the first 2-3 hours can freeze the stolen money before fraudsters withdraw it from ATMs. You can also draft your police e-FIR letter right here.',
                 'गृह मंत्रालय के निर्देशानुसार, पैसे कटने के 2-3 घंटे के भीतर 1930 पर कॉल करने से ठगों के बैंक खाते तुरंत फ्रीज किए जा सकते हैं। आप यहां से पुलिस के लिए कानूनी e-FIR पत्र भी तुरंत बना सकते हैं।'
@@ -546,14 +546,14 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
               href="tel:1930"
-              className="px-6 py-3.5 rounded-full bg-red-600 hover:bg-red-500 text-white font-black text-sm flex items-center gap-2 transition-transform hover:scale-105 shadow-lg"
+              className="px-6 py-3.5 rounded-full bg-ease-crimson text-white font-black text-sm whitespace-nowrap flex items-center gap-2 transition-[transform,opacity] duration-150 hover:scale-[1.03] shadow-tinted-crimson"
             >
               <PhoneCall size={16} />
-              <span>Dial 1930 Directly</span>
+              <span>Urgent · Dial 1930 Now</span>
             </a>
             <Link
               href="/incident"
-              className="px-6 py-3.5 rounded-full bg-[#2A332D] hover:bg-[#344038] border border-[#3E4B42] text-white font-bold text-sm flex items-center gap-2 transition-colors"
+              className="px-6 py-3.5 rounded-full bg-[#2A332D] hover:bg-[#344038] border border-[#3E4B42] text-white font-bold text-sm whitespace-nowrap flex items-center gap-2 transition-colors"
             >
               <FileText size={16} className="text-emerald-400" />
               <span>{t('Draft e-FIR Letter', 'e-FIR पत्र बनाएं')}</span>

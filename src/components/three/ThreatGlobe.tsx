@@ -530,7 +530,7 @@ function GlobeMesh({
                       <span>{plane.flightNo}</span>
                       <span className="text-slate-400">({plane.from} ➔ {plane.to})</span>
                     </div>
-                    <div className="text-[9px] text-slate-300">
+                    <div className="text-[10px] text-slate-300">
                       Alt: {plane.altFt.toLocaleString()} ft · {plane.speedKmh} km/h
                     </div>
                   </div>
@@ -575,7 +575,7 @@ function GlobeMesh({
                     <Ship className="h-3 w-3" />
                     <span>{vessel.name.split(' ')[0]} {vessel.name.split(' ')[1] || ''}</span>
                   </div>
-                  <div className="text-[9px] text-slate-300">
+                  <div className="text-[10px] text-slate-300">
                     Speed: {vessel.speedKn} kn · {vessel.destination}
                   </div>
                 </div>
@@ -600,7 +600,7 @@ function GlobeMesh({
                       <Activity className="h-3 w-3" />
                       <span>M {eq.mag} Quake</span>
                     </div>
-                    <div className="text-[9px] text-slate-300">
+                    <div className="text-[10px] text-slate-300">
                       Depth: {eq.depthKm} km · {eq.title.split('of')[1] || eq.title}
                     </div>
                   </div>
@@ -682,7 +682,7 @@ function GlobeMesh({
                       <AlertOctagon className="h-3 w-3" />
                       <span>{node.name.split('·')[0]}</span>
                     </div>
-                    <div className="text-[9px] text-slate-300">{node.detail.slice(0, 32)}...</div>
+                    <div className="text-[10px] text-slate-300">{node.detail.slice(0, 32)}...</div>
                   </div>
                 </Html>
               )}
@@ -1035,7 +1035,7 @@ export function ThreatGlobe({ compact = false, onThreatSelect, externalSelectedI
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find threat dynamically: enter IP, Flight No, Vessel, CVE, City (e.g. AI284, QakBot, Delhi, INS Vikrant, ISS)..."
-              className="w-full rounded-xl border border-sky-500/30 bg-slate-900/90 py-2 pl-9 pr-4 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400"
+              className="w-full rounded-xl border border-sky-500/30 bg-slate-900/90 py-2 pl-9 pr-4 font-mono text-xs text-slate-100 placeholder-slate-400 focus:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
             />
           </div>
           <div className="hidden sm:flex items-center gap-1 font-mono text-[11px] text-slate-400">

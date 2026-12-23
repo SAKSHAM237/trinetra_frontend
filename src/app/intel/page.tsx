@@ -169,9 +169,9 @@ export default function IntelPage() {
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>Feed Active</span>
           </div>
-          <div className="px-4 py-2 rounded-full bg-[#F2F1EC] border border-[#E0DDD5] text-[#1E2420] text-xs font-semibold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-rose-500" />
-            <span>Alert Status: Elevated</span>
+          <div className="px-4 py-2 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+            <span className="w-2 h-2 rounded-full bg-[#DC2626]" aria-hidden="true" />
+            <span>Alert Status: Elevated — High Vigilance</span>
           </div>
           <InfoExplain
             title="Latest Threats"
@@ -325,7 +325,7 @@ export default function IntelPage() {
                   value={osintDomain}
                   onChange={(e) => setOsintDomain(e.target.value)}
                   placeholder="Enter suspicious domain (e.g. sbi-kyc-update.top)"
-                  className="flex-1 px-3 py-2 rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] text-xs font-mono text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                  className="flex-1 px-3 py-2 rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] text-xs font-mono text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                 />
                 <button
                   type="button"
@@ -460,7 +460,7 @@ export default function IntelPage() {
       >
         {scanningAll && (
           <div className="mx-4 my-2 h-1.5 rounded-full overflow-hidden bg-slate-100">
-            <div className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style={{ width: `${scanProgress}%` }} />
+            <div className="h-full bg-ease-emerald transition-[width] duration-200" style={{ width: `${scanProgress}%` }} />
           </div>
         )}
         <div className="overflow-x-auto">

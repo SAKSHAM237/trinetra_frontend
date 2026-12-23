@@ -72,7 +72,7 @@ export function Sidebar() {
   return (
     <>
       <aside
-        className="fixed bottom-0 left-0 right-0 h-16 w-full lg:top-0 lg:bottom-auto lg:right-auto lg:h-screen lg:w-64 bg-[#1E2420] dark:bg-[#090D0A] border-t lg:border-t-0 lg:border-r border-[#323D36] dark:border-[#1E2821] flex flex-row lg:flex-col z-50 select-none overflow-x-auto lg:overflow-y-auto no-scrollbar text-white transition-colors duration-200"
+        className="fixed bottom-0 left-0 right-0 h-16 w-full lg:top-0 lg:bottom-auto lg:right-auto lg:h-svh lg:w-64 bg-[#1E2420] dark:bg-[#090D0A] border-t lg:border-t-0 lg:border-r border-[#323D36] dark:border-[#1E2821] flex flex-row lg:flex-col z-50 select-none overflow-x-auto lg:overflow-y-auto no-scrollbar text-white transition-colors duration-200"
         aria-label="Main Navigation"
       >
         {/* Brand Header */}
@@ -152,7 +152,7 @@ export function Sidebar() {
             <button
               type="button"
               onClick={toggleLang}
-              className="inline-flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg bg-[#2A332D] hover:bg-[#344038] border border-[#3E4B42] text-[11px] font-semibold text-white cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg bg-[#2A332D] hover:bg-[#344038] border border-[#3E4B42] text-[11px] font-semibold whitespace-nowrap text-white cursor-pointer transition-colors"
               title="Switch Language (English / Hindi)"
             >
               <Languages size={13} className="text-[#F59E0B]" />
@@ -164,7 +164,7 @@ export function Sidebar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg bg-[#2A332D] hover:bg-[#344038] border border-[#3E4B42] text-[11px] font-semibold text-white cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg bg-[#2A332D] hover:bg-[#344038] border border-[#3E4B42] text-[11px] font-semibold whitespace-nowrap text-white cursor-pointer transition-colors"
               title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
@@ -184,11 +184,11 @@ export function Sidebar() {
 
           <a
             href="tel:1930"
-            className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#7F1D1D]/45 border border-[#DC2626]/60 text-[#FECACA] hover:bg-[#991B1B]/60 transition-colors text-xs font-semibold"
+            className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#7F1D1D]/45 border border-[#DC2626]/60 text-[#FECACA] hover:bg-[#991B1B]/60 transition-colors text-xs font-semibold whitespace-nowrap"
           >
             <span className="flex items-center gap-2">
               <PhoneCall size={14} className="text-[#FCA5A5]" />
-              <span>{t('Scam Helpline', 'हेल्पलाइन')}</span>
+              <span>{t('Urgent Helpline', 'आपातकालीन हेल्पलाइन')}</span>
             </span>
             <span className="font-mono font-bold text-white">1930</span>
           </a>

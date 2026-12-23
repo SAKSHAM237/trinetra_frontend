@@ -15,7 +15,7 @@ const variantStyles: Record<BadgeVariant, { pill: string; dot: string }> = {
   critical: { pill: 'text-[#DC2626] bg-[#FEF2F2] border-[#FECACA]', dot: 'bg-[#DC2626]' },
   warning:  { pill: 'text-[#D97706] bg-[#FFFBEB] border-[#FDE68A]', dot: 'bg-[#D97706]' },
   info:     { pill: 'text-[#059669] bg-[#ECFDF5] border-[#A7F3D0]', dot: 'bg-[#059669]' },
-  neutral:  { pill: 'text-[#4B5563] bg-[#F3F4F6] border-[#E5E7EB]', dot: 'bg-[#6B7280]' },
+  neutral:  { pill: 'text-[#47504A] bg-[#EEEDE6] border-[#E0DDD5]', dot: 'bg-[#5C645E]' },
 }
 
 export function StatusBadge({ label, variant = 'neutral', className, blink }: StatusBadgeProps) {
@@ -23,7 +23,7 @@ export function StatusBadge({ label, variant = 'neutral', className, blink }: St
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide border px-2.5 py-0.5 rounded-full select-none',
+        'inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide border px-2.5 py-0.5 rounded-full select-none whitespace-nowrap',
         style.pill,
         className
       )}

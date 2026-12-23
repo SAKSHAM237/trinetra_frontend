@@ -240,13 +240,13 @@ export default function ExifPage() {
                       alt="Forensics Target"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
-                      <div className="text-[#1C201D] space-y-0.5">
+                    <div className="absolute inset-0 bg-ease-scrim-bottom flex items-end p-4">
+                      <div className="text-white space-y-0.5">
                         <p className="font-bold text-xs flex items-center gap-1.5">
-                          <Camera size={14} className="text-[#DC2626]" />
+                          <Camera size={14} className="text-red-400" />
                           <span>{isSample ? 'Demo Recon Image (New Delhi Target)' : 'Uploaded User Evidence'}</span>
                         </p>
-                        <p className="text-[11px] text-[#444B46] font-mono">
+                        <p className="text-[11px] text-[#D2DCD6] font-mono">
                           Click to swap or upload new image
                         </p>
                       </div>
@@ -266,7 +266,7 @@ export default function ExifPage() {
                 <button
                   onClick={scrubMetadata}
                   disabled={scrubbing || !preview}
-                  className="w-full py-3.5 px-6 font-semibold text-xs text-white bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 disabled:opacity-40 rounded-full shadow-lg shadow-rose-950/40 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-6 font-semibold text-xs text-white whitespace-nowrap bg-ease-crimson disabled:opacity-40 rounded-full shadow-tinted-crimson transition-[transform,opacity] flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Trash2 size={15} />
                   <span>{scrubbing ? 'Executing 7-Step EXIF Zero-Out...' : 'Scrub Tracking Metadata Clean'}</span>
@@ -349,7 +349,7 @@ export default function ExifPage() {
             {exif && Object.keys(exif).length > 0 ? (
               <div className="space-y-4 text-xs">
                 {/* Covert GPS Alert */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-rose-950/40 via-red-950/20 to-transparent border border-[#FECACA] space-y-1.5">
+                <div className="p-4 rounded-2xl bg-ease-tint-crimson border border-[#FECACA] space-y-1.5">
                   <div className="flex items-center gap-2 text-[#DC2626] font-bold">
                     <MapPin size={16} />
                     <span>PHYSICAL GPS LOCATION LEAK DETECTED</span>
@@ -417,7 +417,7 @@ export default function ExifPage() {
           style={{ animation: 'fadeSlideIn 0.5s ease-out forwards' }}
         >
           {/* Panel Header */}
-          <div className="px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 flex items-center justify-between">
+          <div className="px-6 py-4 bg-ease-forest flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               <span className="text-white font-bold text-sm tracking-wide">METADATA COMPARISON — BEFORE vs AFTER SCRUB</span>
@@ -429,7 +429,7 @@ export default function ExifPage() {
           </div>
 
           {/* Summary Badges Row */}
-          <div className="grid grid-cols-3 divide-x divide-[#E0DDD5] border-b border-[#E0DDD5]">
+          <div className="grid grid-cols-3 gap-4 border-b border-[#E0DDD5]">
             <div className="px-6 py-4 text-center space-y-1">
               <p className="text-2xl font-black text-[#DC2626]">9</p>
               <p className="text-[11px] text-slate-500 font-mono uppercase tracking-wider">Total EXIF Fields</p>
@@ -445,7 +445,7 @@ export default function ExifPage() {
           </div>
 
           {/* Side-by-side table */}
-          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E0DDD5]">
+          <div className="grid grid-cols-1 md:grid-cols-2">
 
             {/* ── BEFORE Column ── */}
             <div>
@@ -565,7 +565,7 @@ export default function ExifPage() {
           </div>
 
           {/* ── Bottom Summary Bar ── */}
-          <div className="px-6 py-5 bg-gradient-to-r from-emerald-950/10 via-green-950/5 to-transparent border-t border-[#A7F3D0] flex flex-col md:flex-row items-center gap-4 justify-between">
+          <div className="px-6 py-5 bg-ease-tint-emerald border-t border-[#A7F3D0] flex flex-col md:flex-row items-center gap-4 justify-between">
             <div className="flex items-start gap-3">
               <div className="p-2.5 rounded-xl bg-emerald-100 flex-shrink-0">
                 <ShieldCheck size={18} className="text-[#059669]" />
@@ -583,15 +583,15 @@ export default function ExifPage() {
             <div className="flex gap-2 flex-shrink-0">
               <div className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
                 <WifiOff size={16} className="text-[#DC2626]" />
-                <span className="text-[9px] font-mono text-[#DC2626] font-bold uppercase">Location<br/>Hidden</span>
+                <span className="text-[11px] font-mono text-[#DC2626] font-bold uppercase">Location<br/>Hidden</span>
               </div>
               <div className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
                 <Fingerprint size={16} className="text-[#059669]" />
-                <span className="text-[9px] font-mono text-[#059669] font-bold uppercase">Device ID<br/>Erased</span>
+                <span className="text-[11px] font-mono text-[#059669] font-bold uppercase">Device ID<br/>Erased</span>
               </div>
-              <div className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
-                <Globe size={16} className="text-blue-600" />
-                <span className="text-[9px] font-mono text-blue-600 font-bold uppercase">Share<br/>Anywhere</span>
+              <div className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-xl bg-[#EEEDE6] border border-[#E0DDD5] text-center">
+                <Globe size={16} className="text-[#1E2420]" />
+                <span className="text-[11px] font-mono text-[#1E2420] font-bold uppercase">Share<br/>Anywhere</span>
               </div>
             </div>
           </div>
@@ -698,8 +698,8 @@ export default function ExifPage() {
       {/* CSS animation */}
       <style>{`
         @keyframes fadeSlideIn {
-          from { opacity: 0; transform: translateY(24px); }
-          to   { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translate3d(0, 24px, 0); }
+          to   { opacity: 1; transform: translate3d(0, 0, 0); }
         }
       `}</style>
     </div>

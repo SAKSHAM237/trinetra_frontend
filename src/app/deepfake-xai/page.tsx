@@ -1400,7 +1400,7 @@ export default function DeepfakeXaiPage() {
                               {sample.generator}
                             </div>
                             <div
-                              className={`text-[9px] font-mono uppercase ${
+                              className={`text-[10px] font-mono font-semibold uppercase ${
                                 sample.label === 'fake' ? 'text-rose-700' : 'text-emerald-700'
                               }`}
                             >
@@ -2192,7 +2192,7 @@ export default function DeepfakeXaiPage() {
                   type="button"
                   onClick={handleRunLiveStudy}
                   disabled={runningStudy}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 disabled:opacity-50 text-[#1C201D] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl bg-ease-emerald disabled:opacity-50 text-white font-bold whitespace-nowrap shadow-tinted-emerald flex items-center justify-center gap-2 transition-[transform,opacity] cursor-pointer"
                 >
                   {runningStudy ? (
                     <>

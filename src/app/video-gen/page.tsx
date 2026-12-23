@@ -496,7 +496,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
         <div className="space-y-8">
           {/* Newly Generated Success Alert Banner */}
           {justGeneratedTitle && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/60 via-emerald-900/30 to-black border border-[#A7F3D0] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg shadow-emerald-950/30 animate-in fade-in slide-in-from-top-4">
+            <div className="p-4 rounded-2xl bg-ease-forest border border-[#A7F3D0] text-white flex flex-col sm:flex-row items-center justify-between gap-3 shadow-tinted-emerald">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-[#A7F3D0] flex items-center justify-center text-[#15803D]">
                   <Sparkles size={18} className="animate-spin" />
@@ -558,8 +558,8 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
           >
             <div
               ref={playerRef}
-              className={`relative w-full rounded-xl overflow-hidden bg-slate-50 border border-[#E0DDD5] shadow-2xl transition-all flex flex-col justify-between ${
-                isFullscreen ? 'fixed inset-0 z-50 rounded-none h-screen' : 'aspect-video min-h-[420px]'
+              className={`relative w-full rounded-xl overflow-hidden bg-slate-50 border border-[#E0DDD5] shadow-tinted-elev flex flex-col justify-between ${
+                isFullscreen ? 'fixed inset-0 z-50 rounded-none h-svh' : 'aspect-video min-h-[420px]'
               }`}
             >
               {/* Radar Grid Backdrop Overlay */}
@@ -751,7 +751,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
 
               {/* PiP Avatar / AI Instructor in Bottom-Right Corner */}
               <div className="absolute bottom-16 right-4 sm:right-6 z-30 flex items-center gap-3 p-2.5 rounded-2xl bg-slate-100 border border-[#A7F3D0] backdrop-blur-xl shadow-2xl">
-                <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-[#ECFDF5] to-[#F2F1EC] border border-[#A7F3D0] flex items-center justify-center overflow-hidden">
+                <div className="relative w-12 h-12 rounded-xl bg-ease-tint-emerald border border-[#A7F3D0] flex items-center justify-center overflow-hidden">
                   <User size={24} className="text-[#047857]" />
                   {/* Speaking pulse indicator */}
                   {isPlaying && audioEnabled && (
@@ -763,7 +763,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                     <span className="text-[11px] font-bold text-[#1C201D] font-sans">AI Instructor</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
                   </div>
-                  <div className="text-[9px] font-mono text-[#047857]/80 truncate max-w-[120px]">
+                  <div className="text-[11px] font-mono font-medium text-[#047857] truncate max-w-[120px]">
                     {voiceTone}
                   </div>
                   {/* Equalizer bars */}
@@ -771,9 +771,11 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                     {[6, 12, 8, 14, 5, 11, 7].map((h, i) => (
                       <div
                         key={i}
-                        className="w-1 bg-indigo-400 rounded-full transition-all duration-150"
+                        className="w-1 h-3.5 origin-bottom bg-[#059669] rounded-full transition-transform duration-150 will-change-transform"
                         style={{
-                          height: isPlaying && audioEnabled ? `${Math.max(3, (h * (Math.sin(currentTimeSec * 8 + i) * 0.5 + 0.8))).toFixed(0)}px` : '3px'
+                          transform: isPlaying && audioEnabled
+                            ? `scaleY(${Math.max(0.22, (h / 14) * (Math.sin(currentTimeSec * 8 + i) * 0.5 + 0.8)).toFixed(3)})`
+                            : 'scaleY(0.22)'
                         }}
                       />
                     ))}
@@ -783,7 +785,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
 
               {/* Real-time Subtitle Ticker Bar */}
               <div className="relative z-20 px-6 py-3 bg-slate-100 border-t border-[#E0DDD5] backdrop-blur-md text-center">
-                <p className="text-xs sm:text-sm text-[#1C201D] font-sans tracking-wide max-w-3xl mx-auto line-clamp-2 drop-shadow-sm">
+                <p className="quote-hang text-xs sm:text-sm text-[#1C201D] font-sans tracking-wide max-w-3xl mx-auto line-clamp-2 drop-shadow-sm">
                   &ldquo;{activeScene.narrationText}&rdquo;
                 </p>
               </div>
@@ -801,7 +803,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                   }}
                 >
                   <div
-                    className="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-150"
+                    className="h-full bg-ease-emerald transition-[width] duration-150"
                     style={{
                       width: `${((currentTimeSec / (currentScript.totalDurationSec || 90)) * 100).toFixed(1)}%`
                     }}
@@ -1016,7 +1018,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                               <textarea
                                 value={rawText}
                                 onChange={e => setRawText(e.target.value)}
-                                className="w-full h-28 mt-2 p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-[11px] text-[#1C201D] font-mono focus:outline-none focus:border-indigo-500 resize-y leading-relaxed"
+                                className="w-full h-28 mt-2 p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-[11px] text-[#1C201D] font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669] resize-y leading-relaxed"
                               />
                             )}
                           </div>
@@ -1074,7 +1076,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                         value={rawText}
                         onChange={e => setRawText(e.target.value)}
                         placeholder="Paste incident logs, threat intelligence report, or advisory text here..."
-                        className="w-full h-36 p-3 rounded-xl bg-slate-50 border border-[#E0DDD5] text-xs font-mono text-[#1C201D] focus:outline-none focus:border-indigo-500 transition-colors resize-y"
+                        className="w-full h-36 p-3 rounded-xl bg-slate-50 border border-[#E0DDD5] text-xs font-mono text-[#1C201D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669] transition-colors resize-y"
                       />
                     </div>
                   )}
@@ -1089,7 +1091,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                       <select
                         value={targetLang}
                         onChange={e => setTargetLang(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-100 border border-[#E0DDD5] text-xs text-[#1C201D] font-mono focus:outline-none focus:border-indigo-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-100 border border-[#E0DDD5] text-xs text-[#1C201D] font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                       >
                         <option value="English (IN)">English (Indian Military Cadence)</option>
                         <option value="Hindi (हिंदी)">Hindi (हिंदी - राष्ट्रीय सुरक्षा)</option>
@@ -1107,7 +1109,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                       <select
                         value={voiceTone}
                         onChange={e => setVoiceTone(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-100 border border-[#E0DDD5] text-xs text-[#1C201D] font-mono focus:outline-none focus:border-indigo-500"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-100 border border-[#E0DDD5] text-xs text-[#1C201D] font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                       >
                         <option value="Tactical SOC Commander">Tactical SOC Commander (Authoritative)</option>
                         <option value="Cyber Forensics Lead">Cyber Forensics Lead (Analytical)</option>
@@ -1121,7 +1123,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                     <button
                       onClick={handleGenerateVideo}
                       disabled={generating}
-                      className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-[#1C201D] font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-xl shadow-indigo-950/50 transition-all active:scale-[0.99] disabled:opacity-50 ring-1 ring-indigo-400/30 hover:ring-indigo-400"
+                      className="w-full py-3.5 px-4 rounded-xl bg-ease-emerald text-white font-mono text-xs font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-tinted-emerald transition-[transform,opacity] active:scale-[0.99] disabled:opacity-50"
                     >
                       {generating ? (
                         <>
@@ -1157,7 +1159,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                     {/* Overall Progress Bar */}
                     <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-300"
+                        className="h-full bg-ease-emerald transition-[width] duration-300"
                         style={{ width: `${pipelinePct}%` }}
                       />
                     </div>
@@ -1257,7 +1259,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                 value={vaultSearch}
                 onChange={e => setVaultSearch(e.target.value)}
                 placeholder="Search file name, topic, or sector..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-100 border border-[#E0DDD5] text-xs text-[#1C201D] placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-100 border border-[#E0DDD5] text-xs text-[#1C201D] placeholder-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669] font-mono"
               />
             </div>
           </div>
@@ -1456,7 +1458,7 @@ SLIDE 3: COUNTERMEASURES & COMPLIANCE
                     <span className="font-bold text-[#047857]">SCENE {i + 1}: {sc.title}</span>
                     <span className="px-2 py-0.5 rounded bg-slate-100 text-[10px] text-[#444B46] uppercase">{sc.type} · {sc.durationSec}s</span>
                   </div>
-                  <div className="text-[#444B46] font-sans italic bg-slate-100 p-2.5 rounded-lg border border-white/5">
+                  <div className="quote-hang text-[#444B46] font-sans italic bg-slate-100 p-2.5 pl-4 rounded-lg border border-[#E0DDD5]">
                     &ldquo;{sc.narrationText}&rdquo;
                   </div>
                 </div>

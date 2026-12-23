@@ -380,8 +380,8 @@ export default function FileComplaintPage() {
               <div className="flex-1 min-w-0">
                 <div className="text-[11px] font-bold text-[#991B1B] flex items-center justify-between">
                   <span>Lost Money? Call First</span>
-                  <span className="text-[9px] font-semibold text-[#DC2626] uppercase tracking-wider bg-[#FFFFFF]/80 px-1 rounded border border-[#FECACA]">
-                    Guide &amp; Script
+                  <span className="text-[10px] font-semibold text-[#991B1B] uppercase tracking-wider whitespace-nowrap bg-[#FFFFFF]/85 px-1.5 py-0.5 rounded border border-[#FECACA]">
+                    Urgent · Guide &amp; Script
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -406,7 +406,7 @@ export default function FileComplaintPage() {
               <div className="flex-1 min-w-0">
                 <div className="text-[11px] font-bold text-[#92400E] flex items-center justify-between">
                   <span>5-Hour Reporting Window</span>
-                  <span className="text-[9px] font-semibold text-[#92400E] uppercase tracking-wider bg-[#FFFFFF]/80 px-1 rounded border border-[#FDE68A]">
+                  <span className="text-[10px] font-semibold text-[#92400E] uppercase tracking-wider whitespace-nowrap bg-[#FFFFFF]/85 px-1.5 py-0.5 rounded border border-[#FDE68A]">
                     Action Guide
                   </span>
                 </div>
@@ -457,7 +457,7 @@ export default function FileComplaintPage() {
                   </label>
                   <select
                     {...register('stateUt', { required: true })}
-                    className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                    className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                   >
                     {INDIAN_STATES_UTS.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -470,7 +470,7 @@ export default function FileComplaintPage() {
                   </label>
                   <input
                     {...register('districtStation', { required: true })}
-                    className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                    className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                   />
                 </div>
               </div>
@@ -489,7 +489,7 @@ export default function FileComplaintPage() {
                       <input
                         {...register('complainantName', { required: reportMode === 'track' })}
                         placeholder="e.g. Rajesh Kumar Sharma"
-                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                       />
                     </div>
                     <div>
@@ -500,7 +500,7 @@ export default function FileComplaintPage() {
                         type="email"
                         {...register('complainantEmail')}
                         placeholder="you@example.com"
-                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                       />
                     </div>
                   </div>
@@ -513,7 +513,7 @@ export default function FileComplaintPage() {
                       <input
                         {...register('complainantPhone', { required: reportMode === 'track' })}
                         placeholder="9876543210"
-                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs font-mono text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs font-mono text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -533,7 +533,7 @@ export default function FileComplaintPage() {
                         maxLength={4}
                         {...register('aadhaarLast4')}
                         placeholder="4321"
-                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs font-mono text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                        className="w-full rounded-lg bg-[#FFFFFF] border border-[#E0DDD5] px-3 py-2 text-xs font-mono text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                       />
                     </div>
                   </div>
@@ -580,7 +580,7 @@ export default function FileComplaintPage() {
                   </label>
                   <select
                     {...register('attackType')}
-                    className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                    className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] px-3 py-2 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                   >
                     <option value="UPI / Banking KYC Phishing Scam">UPI / Banking KYC Phishing Scam</option>
                     <option value="Deepfake Video KYC / Voice Impersonation">Deepfake / Voice Impersonation</option>
@@ -656,7 +656,7 @@ export default function FileComplaintPage() {
                     minLength: { value: 10, message: 'Enter at least 10 characters' },
                   })}
                   placeholder="Write step by step how the scam happened, what link you clicked, and how much money was taken..."
-                  className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] p-3 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+                  className="w-full rounded-lg bg-[#F2F1EC] border border-[#E0DDD5] p-3 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
                 />
                 {errors.evidenceDescription && (
                   <p className="text-xs text-[#DC2626] mt-1">{errors.evidenceDescription.message}</p>

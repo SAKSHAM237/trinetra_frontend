@@ -261,7 +261,7 @@ export default function DevSecPage() {
                 onChange={e => setCustomCode(e.target.value)}
                 rows={4}
                 placeholder="Paste any Python, JS/TS, PHP, or SQL snippet to check for CWE vulnerabilities and receive patched code..."
-                className="w-full p-3 bg-slate-50 border border-slate-300 rounded-sm font-mono text-xs text-[#1C201D] placeholder:text-[#5C645E] outline-none focus:border-indigo-500"
+                className="w-full p-3 bg-slate-50 border border-slate-300 rounded-sm font-mono text-xs text-[#1C201D] placeholder:text-[#5C645E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
               />
               {sastError && (
                 <div className="p-2.5 rounded-sm bg-[#FEF2F2] border border-[#FECACA] text-rose-700">{sastError}</div>
@@ -343,7 +343,7 @@ export default function DevSecPage() {
                   onChange={e => setPrivacyText(e.target.value)}
                   placeholder="Paste Terms of Service or Privacy Policy text here to detect violations of Digital Personal Data Protection (DPDP) Act 2023, Aadhaar Act, and illegal surveillance clauses..."
                   rows={6}
-                  className="w-full p-3 bg-slate-50 border border-slate-300 rounded-sm font-mono text-xs text-[#1C201D] placeholder:text-[#5C645E] outline-none focus:border-amber-500"
+                  className="w-full p-3 bg-slate-50 border border-slate-300 rounded-sm font-mono text-xs text-[#1C201D] placeholder:text-[#5C645E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-amber-500"
                 />
               </div>
 

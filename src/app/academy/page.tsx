@@ -278,7 +278,7 @@ export default function AcademyPage() {
             </span>
           }
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E0DDD5]">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Pane (Audio Briefing & Telemetry Controls) - 6 Cols */}
             <div className="lg:col-span-6 p-5 sm:p-6 space-y-5 bg-slate-50">
               <div className="flex items-center justify-between">
@@ -311,16 +311,16 @@ export default function AcademyPage() {
                 {/* Animated Soundwave Frequency Bars */}
                 <div className="flex items-end gap-1 h-12 py-1 justify-center">
                   {Array.from({ length: 42 }, (_, i) => {
-                    const dynamicHeight = isPlayingBriefing
-                      ? Math.max(8, Math.sin(i * 0.45 + Date.now() / 300) * 22 + 24)
-                      : 12 + Math.sin(i * 0.5) * 6
+                    const dynamicScale = isPlayingBriefing
+                      ? Math.max(0.18, (Math.sin(i * 0.45 + Date.now() / 300) * 22 + 24) / 48)
+                      : (12 + Math.sin(i * 0.5) * 6) / 48
                     return (
                       <div
                         key={i}
-                        className="w-1.5 rounded-sm transition-all duration-150"
+                        className="w-1.5 h-12 origin-bottom rounded-sm transition-transform duration-150 will-change-transform"
                         style={{
-                          height: `${dynamicHeight}px`,
-                          backgroundColor: isPlayingBriefing ? '#10B981' : '#334155',
+                          transform: `scaleY(${dynamicScale.toFixed(3)})`,
+                          backgroundColor: isPlayingBriefing ? '#10B981' : '#343D37',
                           opacity: isPlayingBriefing ? 0.6 + (i % 5) * 0.08 : 0.4,
                         }}
                       />
@@ -489,7 +489,7 @@ export default function AcademyPage() {
             <span className="font-mono text-xs flex-shrink-0" style={{ color: '#10b981' }}>operator@cybershield:~$</span>
             <input value={termInput} onChange={e => setTermInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') submitCommand(termInput) }}
-              className="flex-1 font-mono text-xs bg-transparent outline-none"
+              className="flex-1 font-mono text-xs bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] rounded"
               style={{ color: '#E5E2DA' }}
               placeholder="Type command..." autoFocus />
             <BlinkCursor />

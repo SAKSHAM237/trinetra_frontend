@@ -219,12 +219,12 @@ export function BharatCodeShowcase() {
               value={demoInput}
               onChange={(e) => setDemoInput(e.target.value)}
               aria-label="Test privacy redaction and scam check"
-              className="flex-1 bg-[#FFFFFF] border border-[#E0DDD5] rounded-lg px-3 py-2 text-xs text-[#1E2420] focus:outline-none focus:border-[#059669]"
+              className="flex-1 bg-[#FFFFFF] border border-[#E0DDD5] rounded-lg px-3 py-2 text-xs text-[#1E2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] focus:border-[#059669]"
             />
             <button
               onClick={runLiveHarnessDemo}
               disabled={demoRunning}
-              className="px-4 py-2 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {demoRunning ? 'Checking...' : 'Run Live Check'}

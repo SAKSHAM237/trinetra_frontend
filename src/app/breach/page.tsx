@@ -211,7 +211,7 @@ export default function BreachPage() {
                     onChange={e => handlePasswordChange(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') executeScan() }}
                     placeholder="Type password here to check..."
-                    className="flex-1 font-mono text-xs bg-transparent outline-none text-[#1C201D] placeholder:text-slate-500"
+                    className="flex-1 font-mono text-xs bg-transparent text-[#1C201D] placeholder:text-[#5C645E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] rounded"
                   />
                   <button
                     type="button"
@@ -250,7 +250,7 @@ export default function BreachPage() {
               <button
                 onClick={() => executeScan()}
                 disabled={!password || scanning}
-                className="w-full py-3.5 px-6 font-semibold text-xs text-[#1C201D] bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 disabled:opacity-40 rounded-full shadow-lg shadow-rose-950/40 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 font-semibold text-xs text-white whitespace-nowrap bg-ease-crimson disabled:opacity-40 rounded-full shadow-tinted-crimson transition-[transform,opacity] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Database size={15} />
                 <span>{scanning ? 'Verifying 847M Breach Records...' : 'Audit Credential Exposure'}</span>
@@ -266,7 +266,7 @@ export default function BreachPage() {
               <div className="space-y-4 text-xs">
                 {/* Result Alert Banner */}
                 {result.found ? (
-                  <div className="p-5 rounded-2xl bg-gradient-to-r from-rose-950/40 via-red-950/20 to-transparent border border-[#FECACA] space-y-2">
+                  <div className="p-5 rounded-2xl bg-ease-tint-crimson border border-[#FECACA] space-y-2">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-[#FECACA] flex items-center justify-center text-[#DC2626] flex-shrink-0">
                         <ShieldAlert size={20} />
@@ -285,7 +285,7 @@ export default function BreachPage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-teal-950/20 to-transparent border border-[#A7F3D0] space-y-2">
+                  <div className="p-5 rounded-2xl bg-ease-tint-emerald border border-[#A7F3D0] space-y-2">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-[#A7F3D0] flex items-center justify-center text-[#15803D] flex-shrink-0">
                         <CheckCircle2 size={20} />

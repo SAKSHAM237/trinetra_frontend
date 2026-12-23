@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from 'next/font/google'
 import './globals.css'
 import { GlobalShell } from '@/components/shell/GlobalShell'
@@ -24,11 +24,71 @@ const notoDevanagari = Noto_Sans_Devanagari({
   display: 'swap',
 })
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'light dark',
+  themeColor: '#1E2420',
+}
+
 export const metadata: Metadata = {
-  title: 'TRINETRA | Sovereign Cyber Safety & Scam Defense Console',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'TRINETRA | Sovereign Cyber Safety & Scam Defense Console',
+    template: '%s | TRINETRA',
+  },
   description:
     'Check suspicious SMS or WhatsApp messages, verify links, spot edited photos or deepfake videos, check leaked data, and prepare cybercrime complaints (1930).',
-  keywords: ['TRINETRA', 'scam checker', 'phishing', '1930 helpline', 'cybercrime India', 'BNS 2023', 'BSA 2023'],
+  applicationName: 'TRINETRA',
+  category: 'cybersecurity',
+  keywords: [
+    'TRINETRA',
+    'scam checker',
+    'phishing',
+    'deepfake verifier',
+    '1930 helpline',
+    'cybercrime India',
+    'BNS 2023',
+    'BSA 2023',
+  ],
+  authors: [{ name: 'TRINETRA Cyber Defense' }],
+  creator: 'TRINETRA Cyber Defense',
+  publisher: 'TRINETRA',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: '/',
+    siteName: 'TRINETRA',
+    title: 'TRINETRA | Sovereign Cyber Safety & Scam Defense Console',
+    description:
+      'Free, privacy-first tools to detect SMS & WhatsApp scams, inspect deepfakes, strip photo GPS metadata, and draft BNS 2023 cybercrime complaints.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'TRINETRA | Sovereign Cyber Safety & Scam Defense Console',
+    description:
+      'Check suspicious links, spot AI deepfakes, remove hidden photo GPS data, and draft 1930 cybercrime complaints.',
+  },
+  formatDetection: {
+    telephone: false,
+  },
 }
 
 export default function RootLayout({
@@ -37,15 +97,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${interSans.variable} ${jetbrainsMono.variable} ${notoDevanagari.variable}`}
+      className={`${interSans.variable} ${jetbrainsMono.variable} ${notoDevanagari.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <meta name="color-scheme" content="dark light" />
-        <meta name="theme-color" content="#090D0A" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('trinetra-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}else{document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){document.documentElement.classList.add('dark');}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('trinetra-theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}}catch(e){document.documentElement.classList.remove('dark');}})();`,
           }}
         />
       </head>

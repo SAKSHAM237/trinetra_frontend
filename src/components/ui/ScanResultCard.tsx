@@ -68,7 +68,7 @@ export function ScanResultCard({
   const VerdictIcon = tone.Icon
 
   return (
-    <div className="rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm overflow-hidden">
+    <div className="rounded-xl bg-[#FFFFFF] border border-[#E0DDD5] shadow-tinted-soft overflow-hidden">
       {/* Top Plain-Language Verdict Banner */}
       <div className={`p-5 border-b ${tone.bannerBg} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div className="flex items-start gap-3.5">
@@ -117,10 +117,10 @@ export function ScanResultCard({
       </div>
 
       {/* Action Buttons Row */}
-      <div className="px-5 py-4 bg-[#F8F9FA] border-t border-[#E5E7EB] flex flex-wrap items-center gap-2.5">
+      <div className="px-5 py-4 bg-[#F2F1EC] border-t border-[#E0DDD5] flex flex-wrap items-center gap-2.5">
         <Link
           href={reportPoliceHref}
-          className="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold flex items-center gap-2 transition-colors"
+          className="px-4 py-2 rounded-lg bg-ease-crimson text-white text-xs font-semibold whitespace-nowrap flex items-center gap-2 shadow-tinted-crimson transition-[transform,opacity]"
         >
           <FileText className="w-3.5 h-3.5" />
           Report to Police (FIR)
@@ -131,7 +131,7 @@ export function ScanResultCard({
             type="button"
             onClick={onSaveReport}
             disabled={savingReport}
-            className="px-4 py-2 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-ease-emerald text-white text-xs font-semibold whitespace-nowrap flex items-center gap-2 shadow-tinted-emerald transition-[transform,opacity] disabled:opacity-60 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             {savingReport ? 'Saving PDF...' : 'Save Evidence Report (PDF)'}
@@ -142,7 +142,7 @@ export function ScanResultCard({
           <button
             type="button"
             onClick={onExportJson}
-            className="px-3.5 py-2 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] border border-[#E5E7EB] text-[#1A1A1A] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-[#FFFFFF] hover:bg-[#EEEDE6] border border-[#E0DDD5] text-[#1C201D] text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileJson className="w-3.5 h-3.5 text-[#059669]" />
             Download JSON
@@ -153,7 +153,7 @@ export function ScanResultCard({
           <button
             type="button"
             onClick={onReset}
-            className="px-3.5 py-2 rounded-lg bg-[#FFFFFF] hover:bg-[#F1F5F9] border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-[#FFFFFF] hover:bg-[#EEEDE6] border border-[#E0DDD5] text-[#5C645E] hover:text-[#1C201D] text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Scan Another
@@ -164,7 +164,7 @@ export function ScanResultCard({
           <button
             type="button"
             onClick={() => setShowDetails((v) => !v)}
-            className="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium text-[#059669] hover:bg-[#ECFDF5] flex items-center gap-1 cursor-pointer"
+            className="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-[#059669] hover:bg-[#ECFDF5] flex items-center gap-1 cursor-pointer"
           >
             <span>{showDetails ? 'Hide Technical Details' : 'Show Technical Details'}</span>
             {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}

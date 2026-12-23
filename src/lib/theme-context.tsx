@@ -37,19 +37,19 @@ function applyThemeToDom(mode: ThemeMode) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>('dark')
+  const [theme, setThemeState] = useState<ThemeMode>('light')
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
-      let resolved: ThemeMode = 'dark'
+      let resolved: ThemeMode = 'light'
       if (saved === 'light' || saved === 'dark') {
         resolved = saved
       }
       setThemeState(resolved)
       applyThemeToDom(resolved)
     } catch {
-      applyThemeToDom('dark')
+      applyThemeToDom('light')
     }
   }, [])
 
